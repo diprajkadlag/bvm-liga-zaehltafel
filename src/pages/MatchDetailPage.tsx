@@ -198,7 +198,9 @@ function MatchPage({ tieId }: { tieId: string }) {
         return (
           <div>
             <p className="t-h3">
-              Sobald der Verband oder ein Kapitän das Ergebnis einträgt, steht es hier.
+              {view.summary.decidedDisciplines > 0
+                ? `Bisher ${view.summary.decidedDisciplines === 1 ? 'ist' : 'sind'} ${view.summary.decidedDisciplines} von ${disciplines.length} Spielen eingetragen.`
+                : 'Sobald der Verband oder ein Kapitän das Ergebnis einträgt, steht es hier.'}
             </p>
             {hall && <p className="t-quiet mt-1">{getHallName(hall)}</p>}
             {!hasGamesSection && (

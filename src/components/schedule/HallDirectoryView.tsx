@@ -258,9 +258,18 @@ export function HallDirectoryView({
       ) : (
         <>
           {activeHalls.length > 0 && (
-            <div className="sp-halls-grid">
-              {activeHalls.map(renderHallCard)}
-            </div>
+            <section className="court-section" aria-labelledby="sp-active-halls">
+              <SectionHead
+                id="sp-active-halls"
+                title={isArchivedSeason ? 'Hier wurde gespielt' : 'Hier wird gespielt'}
+                action={
+                  <span className="t-quiet t-num">
+                    {countText(activeHalls.length, 'Halle', 'Hallen')}
+                  </span>
+                }
+              />
+              <div className="sp-halls-grid">{activeHalls.map(renderHallCard)}</div>
+            </section>
           )}
 
           {otherHalls.length > 0 && (

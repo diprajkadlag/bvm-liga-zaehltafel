@@ -313,7 +313,11 @@ export function NameBoard({
   const typed = query.trim();
   const isNewName = typed !== '' && !found.some((p) => sameText(p.name, typed));
 
-  const pick = (name: string, targetPlace: Place | null = active) => {
+  const pick = (
+    name: string,
+    targetPlace: Place | null = active,
+    allowToggle = false,
+  ) => {
     const placeToUse = targetPlace ?? places.at(-1) ?? null;
     if (!placeToUse) return;
     const targetMatch = matches.find((m) => m.code === placeToUse.code);
@@ -325,11 +329,13 @@ export function NameBoard({
     );
     const taken = next.findIndex((existing) => sameText(existing, name));
     updateQuery('');
-    if (taken >= 0 && targetPlace === active) {
-      // A second tap takes the plate out again
-      next[taken] = '';
-      onChange(placeToUse.code, placeToUse.side, next);
-      setActive({ ...placeToUse, slot: taken });
+    if (taken >= 0) {
+      if (allowToggle && targetPlace === active) {
+        // A second tap on a name plate takes it out again
+        next[taken] = '';
+        onChange(placeToUse.code, placeToUse.side, next);
+        setActive({ ...placeToUse, slot: taken });
+      }
       return;
     }
     next[placeToUse.slot] = name;
@@ -376,7 +382,8 @@ export function NameBoard({
         updateQuery('');
         return { ok: true };
       }
-      // Prefer active slot if empty, else a free slot in the active game, else any free slot on the board
+      // Prefer active slot if empty, else a free slot in the active game on the same side.
+      // Never cross into the opponent's side or a different game without asking.
       const freeInActiveGame = active
         ? getPlaces(
             matches.filter((m) => m.code === active.code),
@@ -384,9 +391,7 @@ export function NameBoard({
           ).find((p) => getName(matches, p) === '') ?? null
         : null;
       const target =
-        active && getName(matches, active) === ''
-          ? active
-          : freeInActiveGame ?? findFreePlace(matches, places, active);
+        active && getName(matches, active) === '' ? active : freeInActiveGame;
       if (!target) {
         const fallbackPlace = active ?? places.at(-1) ?? null;
         const replacedName = fallbackPlace
@@ -478,7 +483,7 @@ export function NameBoard({
                 className="field__control names__field"
                 aria-label={isBvmPlace ? 'Name suchen oder eintippen' : 'Name des Gegners'}
                 placeholder={
-                  isBvmPlace ? 'Name suchen oder eintippen' : 'Name des Gegners eintippen'
+                  isBvmPlace ? 'Name suchen' : 'Name des Gegners'
                 }
                 autoComplete="off"
                 autoCapitalize="words"
@@ -529,7 +534,7 @@ export function NameBoard({
                             games={playsIn}
                             isChosen={inGame.some((n) => sameText(n, player.name))}
                             isLate={!canStillPlay(active.code, playsIn)}
-                            onPick={() => pick(player.name)}
+                            onPick={() => pick(player.name, active, true)}
                           />
                         );
                       })}

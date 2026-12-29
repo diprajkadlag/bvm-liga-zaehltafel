@@ -76,7 +76,7 @@ export function Matchday({
 
   if (!lead) return null;
 
-  const liveCount = ties.filter((t) => t.status === 'live').length;
+  const liveCount = views.filter((view) => view.state === 'live').length;
   const openTodayCount = ties.filter((t) => t.status !== 'completed').length;
   const finishedTodayCount = ties.length - openTodayCount;
 

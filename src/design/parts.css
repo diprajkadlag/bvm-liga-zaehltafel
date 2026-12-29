@@ -1047,6 +1047,7 @@
   /* The place is painted on the board, the plate slides in beside it */
   .slot-board .slot-board__place {
     width: 34px;
+    min-width: 34px;
     padding: 0 10px 0 0;
     background: none;
     color: var(--on-mat);

@@ -11,8 +11,8 @@ only loud part. The rest is a quiet floor with white lines. A reader knows the s
 | Two cards with digits (the loser's digit is grey) | played |
 | A card with the day, a card with the month | still to come |
 | One wide card with the time (small "Uhr" below) | coming match today, or under a day heading |
-| Two cards with digits, yellow court lines | live |
-| Two cards with a dash | "Offen": time is over, the result is missing |
+| Two cards with digits, yellow court lines | live: a captain tapped "Live", or it is the day of the match and one game has a result |
+| Two cards with a dash (or the digits so far) | "Offen": time is over, the result is missing or not complete |
 | Two empty frames, no card | "Abgesagt" |
 | A grey floor instead of a green one | archive season |
 
@@ -72,7 +72,7 @@ Phone                                Desktop
 5. No boxes around content. Text stands on the floor, dense numbers stand on plates.
 6. The dark footer reaches the bottom edge of the page, also behind the phone navigation bar.
 7. Two-column desktop pages balance their columns (or keep a scrolling right column sticky on the screen).
-8. Spielplan opens at today or the next matchday with one button `Frühere Spiele (N)` above; expanding it keeps the screen from jumping, and "Back" returns to the same place. Halls without upcoming matches stand at the end under "Weitere Hallen".
+8. Spielplan opens at today or the next matchday with one button `Frühere Spiele (N)` above; expanding it keeps the screen from jumping, and "Back" returns to the same place. Halls with a match stand under "Hier wird gespielt", all others at the end under "Weitere Hallen".
 9. Teams keeps the team cards clean without a next match. The roster tab is called "Meldeliste" from 430 px ("Kader" below, with heading "Meldeliste") and shows players from other teams below the own team.
 
 ## Shared parts (`src/design`)

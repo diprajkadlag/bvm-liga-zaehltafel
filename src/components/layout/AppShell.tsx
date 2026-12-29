@@ -15,6 +15,7 @@ import {
   IconUnlock,
 } from '../../design/icons';
 import { PREVIEW_NOTE } from '../../design/preview';
+import { isRunning } from '../../design/tieView';
 import { ClubLogo } from '../brand/ClubLogo';
 import { InstallAppBanner } from '../pwa/InstallAppBanner';
 import { LegalFooter } from './LegalFooter';
@@ -95,7 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isPageSlow = useIsPageSlow();
 
   const liveCount = useMemo(
-    () => ties.filter((tie) => tie.status === 'live').length,
+    () => ties.filter((tie) => isRunning(tie)).length,
     [ties],
   );
 

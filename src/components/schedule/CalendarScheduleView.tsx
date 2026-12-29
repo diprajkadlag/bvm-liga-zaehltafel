@@ -5,7 +5,7 @@ import { NumberCard } from '../../design/NumberCard';
 import { SectionHead } from '../../design/SectionHead';
 import { EmptyState } from '../../design/States';
 import { TeamMark } from '../../design/TeamMark';
-import { countText, getDateParts } from '../../design/tieView';
+import { countText, getDateParts, isRunning } from '../../design/tieView';
 import {
   buildMonthGrid,
   findNextMatchDateKey,
@@ -266,7 +266,7 @@ export function CalendarScheduleView({
                 }
 
                 const isSelected = activeDateKey === cell.dateKey;
-                const hasLive = dayTies.some((t) => t.status === 'live');
+                const hasLive = dayTies.some((t) => isRunning(t, nowMs));
                 const hasMyTeam =
                   myTeamId !== null && dayTies.some((t) => t.teamId === myTeamId);
                 const dateParts = getDateParts(cell.dateKey);

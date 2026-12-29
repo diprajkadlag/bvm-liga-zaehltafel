@@ -165,8 +165,9 @@ function useScheduleSlice({
   const pendingTopRef = useRef<number | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
-  // Print always renders every match in the season
-  useEffect(() => {
+  // Print always renders every match in the season. A layout effect listens from
+  // the first moment, so no print can come too early.
+  useLayoutEffect(() => {
     const onBeforePrint = () => flushSync(() => setIsPrinting(true));
     const onAfterPrint = () => setIsPrinting(false);
     window.addEventListener('beforeprint', onBeforePrint);

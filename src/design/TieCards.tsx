@@ -1,5 +1,5 @@
 import { LeafCard, NumberCard, type CardSize, type CardTone } from './NumberCard';
-import type { TieSide, TieView } from './tieView';
+import { hasDigits, type TieSide, type TieView } from './tieView';
 
 interface TieCardsProps {
   view: TieView;
@@ -22,19 +22,13 @@ const sideTone = (side: TieSide): CardTone => (side.isBvm ? 'bvm' : 'stock');
  * state looks the same everywhere.
  */
 export function getCardFaces(view: TieView): [CardFace, CardFace] {
+  if (hasDigits(view)) {
+    return [
+      { value: view.home.matches, tone: sideTone(view.home), faded: view.home.lost },
+      { value: view.guest.matches, tone: sideTone(view.guest), faded: view.guest.lost },
+    ];
+  }
   switch (view.state) {
-    case 'live':
-    case 'played':
-      return [
-        { value: view.home.matches, tone: sideTone(view.home), faded: view.home.lost },
-        { value: view.guest.matches, tone: sideTone(view.guest), faded: view.guest.lost },
-      ];
-    case 'open':
-    case 'waiting':
-      return [
-        { value: '–', tone: sideTone(view.home) },
-        { value: '–', tone: sideTone(view.guest) },
-      ];
     case 'cancelled':
       return [
         { value: null, tone: 'frame' },
@@ -45,6 +39,11 @@ export function getCardFaces(view: TieView): [CardFace, CardFace] {
       return [
         { value: view.when.day, tone: 'stock' },
         { value: view.when.month, tone: 'stock' },
+      ];
+    default:
+      return [
+        { value: '–', tone: sideTone(view.home) },
+        { value: '–', tone: sideTone(view.guest) },
       ];
   }
 }

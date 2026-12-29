@@ -32,7 +32,7 @@
     padding: 6px var(--page) 4px;
   }
   .hang-rail-box ~ .court .sp-head {
-    padding-top: 2px;
+    padding-top: 8px;
   }
 
   .sp-head__top {
@@ -468,7 +468,7 @@
   /* Hall line and quiet action bar below the centre-line matchup */
   .sp-card__foot {
     display: grid;
-    gap: 4px;
+    gap: 8px;
     padding: 0 var(--page) 10px;
   }
 
@@ -653,7 +653,8 @@
     font-variant-numeric: tabular-nums;
   }
   .sp-cal-empty[data-out] {
-    opacity: 0.42;
+    opacity: 0.86;
+    font-weight: 400;
   }
   .sp-cal-empty[data-today] span {
     padding-bottom: 2px;
@@ -676,7 +677,7 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .sp-cal-day[data-out] {
+  .sp-cal-day[data-out] .number-card {
     opacity: 0.6;
   }
   .sp-cal-day:hover {

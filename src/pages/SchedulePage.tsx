@@ -35,7 +35,7 @@ import {
 import { LeafCard } from '../design/NumberCard';
 import '../design/spielplan.css';
 import { EmptyState, LoadingState } from '../design/States';
-import { countText, getDateParts } from '../design/tieView';
+import { countText, getDateParts, isRunning } from '../design/tieView';
 import { useMediaQuery } from '../design/useMediaQuery';
 import { useNow } from '../design/useNow';
 import { sortScheduleTies } from '../domain/scheduleSort';
@@ -385,7 +385,7 @@ export function SchedulePage() {
             const firstDate = getDateParts(
               firstTie ? firstTie.scheduledAt : we.startDateKey,
             );
-            const hasLive = we.ties.some((t) => t.status === 'live');
+            const hasLive = we.ties.some((t) => isRunning(t, nowMs));
             const hasMyTeam =
               myTeamId !== null && we.ties.some((t) => t.teamId === myTeamId);
             return {

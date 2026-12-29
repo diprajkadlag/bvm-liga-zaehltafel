@@ -1,4 +1,4 @@
-import { countText, getDateParts, type DateParts } from '../../design/tieView';
+import { countText, getDateParts, isRunning, type DateParts } from '../../design/tieView';
 import {
   formatGermanMonthYear,
   getBerlinDateKey,
@@ -41,12 +41,12 @@ export function groupTiesByDay(
         dateKey,
         date: getDateParts(dateKey),
         ties: [tie],
-        hasLive: tie.status === 'live',
+        hasLive: isRunning(tie),
         hasMyTeam: myTeamId !== null && tie.teamId === myTeamId,
       });
     } else {
       last.ties.push(tie);
-      if (tie.status === 'live') last.hasLive = true;
+      if (isRunning(tie)) last.hasLive = true;
       if (myTeamId !== null && tie.teamId === myTeamId) last.hasMyTeam = true;
     }
   }

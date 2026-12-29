@@ -9,7 +9,7 @@ import type { Team, Tie, TieSummary, Venue } from '../types/domain';
  * - `played`     digits, the loser in grey
  * - `soon`       day and month, or the time
  * - `waiting`    started, but no result yet (up to 4 hours)
- * - `open`       time is over, the result is missing: "Offen"
+ * - `open`       time is over, the result is missing: "Offen" (digits when some games are known)
  * - `postponed`  "Verlegt"
  * - `cancelled`  "Abgesagt": no card hangs on the board
  */
@@ -124,15 +124,37 @@ export function getDateParts(isoOrKey: string): DateParts {
   };
 }
 
+/**
+ * The captain starts a match with the button "Live". On the day of the match it
+ * also runs as soon as one game has a result: the button is easy to forget.
+ */
+export function isRunning(tie: Tie, nowMs: number = Date.now()): boolean {
+  if (tie.status !== 'scheduled') return tie.status === 'live';
+  const { winner, decidedDisciplines } = summarizeTie(tie);
+  return (
+    winner === 'pending' &&
+    decidedDisciplines > 0 &&
+    !isAwaitingResult(tie, nowMs) &&
+    getBerlinDateKey(tie.scheduledAt) <= getBerlinDateKey(new Date(nowMs))
+  );
+}
+
 function getTieState(tie: Tie, summary: TieSummary, nowMs: number): TieState {
-  if (tie.status === 'live') return 'live';
   if (tie.status === 'cancelled') return 'cancelled';
+  if (isRunning(tie, nowMs)) return 'live';
+  if (summary.winner !== 'pending') return 'played';
   if (tie.status === 'postponed') return 'postponed';
-  if (tie.status === 'completed') {
-    return summary.winner === 'pending' ? 'open' : 'played';
-  }
-  if (isAwaitingResult(tie, nowMs)) return 'open';
+  if (tie.status === 'completed' || isAwaitingResult(tie, nowMs)) return 'open';
   return new Date(tie.scheduledAt).getTime() <= nowMs ? 'waiting' : 'soon';
+}
+
+/** The digits of the match are known: all of them, or those of the first games. */
+export function hasDigits({ state, summary }: TieView): boolean {
+  return (
+    state === 'live' ||
+    state === 'played' ||
+    (state === 'open' && summary.decidedDisciplines > 0)
+  );
 }
 
 const RESULT_WORDS: Record<TieSummary['bvmOutcome'], TieResult | null> = {
@@ -234,7 +256,7 @@ export function getBoardTitle(view: TieView, isToday: boolean): string {
 export function describeTie(view: TieView): string {
   const names = `${view.home.name} gegen ${view.guest.name}`;
   const when = `${view.when.full}${view.when.time ? `, ${view.when.time} Uhr` : ''}`;
-  if (view.state === 'live' || view.state === 'played') {
+  if (hasDigits(view)) {
     const score = `${view.home.matches} zu ${view.guest.matches}`;
     return `${names}, ${score}, ${getStateWord(view)}, ${when}`;
   }

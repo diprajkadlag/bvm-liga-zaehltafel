@@ -173,11 +173,15 @@ export function ScorerCount({
     .filter(Boolean)
     .join(' ');
 
-  // The next step appears where the thumb is, so it waits for a moment
+  // The next step appears where the thumb is, so it waits for a moment after a set ends
   const readyAt = useRef(0);
   const isAtEnd = setWinner !== null || isOver;
+  const wasAtEnd = useRef(isAtEnd);
   useEffect(() => {
-    if (isAtEnd) readyAt.current = performance.now() + NEXT_STEP_DELAY_MS;
+    if (isAtEnd && !wasAtEnd.current) {
+      readyAt.current = performance.now() + NEXT_STEP_DELAY_MS;
+    }
+    wasAtEnd.current = isAtEnd;
   }, [isAtEnd]);
   const whenReady = (action: () => void) => () => {
     if (performance.now() >= readyAt.current) action();
