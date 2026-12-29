@@ -1,0 +1,16 @@
+{
+  "clubName": "1. BV Mülheim",
+  "clubFullName": "1. Badminton-Verein Mülheim an der Ruhr e. V.",
+  "season": "2026/27",
+  "enableYouthCategory": true,
+  "privacy": {
+    "playerNameMode": "full"
+  },
+  "pinAuth": {
+    "algorithm": "sha256",
+    "salt": "bvm-liga-2026-27",
+    "iterations": 600000,
+    "defaultPinHash": "118adcc8fd66d13eee6b886e601c8cfebe4d54f3be56ab33c77ad6f8a78c6088",
+    "digitsOnly": true
+  }
+}

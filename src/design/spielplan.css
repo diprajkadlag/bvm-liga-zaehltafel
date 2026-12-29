@@ -1,0 +1,989 @@
+/*
+ * Page "Spielplan" in Design "Zähltafel".
+ * Every colour, font size and line width comes from tokens.css and parts.css.
+ */
+
+@layer base {
+  body {
+    min-width: 280px;
+    overflow-wrap: break-word;
+  }
+}
+
+@layer components {
+  /* Loser digit on a score card is both faded and less bold than the winner */
+  .sp-root .number-card[data-faded] .number-card__face {
+    font-weight: 600;
+  }
+
+  /* ---------- Page head for Spielplan ------------------------------------- */
+
+  .sp-head {
+    display: grid;
+    gap: 10px;
+    padding: 14px var(--page) 12px;
+  }
+  .hang-rail-box ~ .court .sp-head {
+    padding-top: 4px;
+  }
+
+  .sp-head__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sp-head__mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .sp-head__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    min-height: 28px;
+  }
+
+  .sp-head__summary[data-filtered] {
+    padding: 4px 10px 4px 12px;
+    border-radius: 3px;
+    background: var(--mat-deep);
+  }
+
+  .sp-head__summary-text {
+    font-size: var(--t-small);
+    line-height: 1.35;
+    min-width: 0;
+  }
+  .sp-head__summary[data-filtered] .sp-head__summary-text {
+    font-weight: 700;
+    color: var(--on-mat);
+  }
+
+  /* Team names never truncate; hyphenate only long words (>8 letters) */
+  .sp-team-wrap {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+
+  .sp-head__tabs {
+    min-width: 0;
+  }
+
+  /* Keep all five view tabs on one single row on 360px and 320px phones */
+  @media (max-width: 639px) {
+    .sp-head__tabs .tabs[data-fit] {
+      flex-wrap: nowrap;
+      gap: 2px;
+      padding: 3px;
+    }
+    .sp-head__tabs .tabs[data-fit] .tabs__item {
+      flex: 1 0 auto;
+      min-width: 44px;
+      padding-inline: 5px;
+      font-size: var(--t-small);
+      font-stretch: 82%;
+    }
+  }
+  @media (max-width: 359px) {
+    .sp-head__tabs .tabs[data-fit] .tabs__item {
+      padding-inline: 4px;
+      font-size: var(--t-fine);
+      font-stretch: 78%;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .sp-head__tabs .tabs {
+      width: fit-content;
+      max-width: 100%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sp-head,
+    .hang-rail-box ~ .court .sp-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'title tabs'
+        'summary tabs';
+      align-items: center;
+      gap: 4px 24px;
+      padding-block: 18px 16px;
+    }
+    .sp-head__top {
+      grid-area: title;
+    }
+    .sp-head__mobile-actions {
+      display: none;
+    }
+    .sp-head__summary {
+      grid-area: summary;
+      justify-content: flex-start;
+    }
+    .sp-head__tabs {
+      grid-area: tabs;
+      justify-self: end;
+    }
+  }
+
+  /* ---------- Desktop inline filter bar ----------------------------------- */
+
+  .sp-filters-bar {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .sp-filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 12px var(--page);
+      border-top: var(--line-w) solid var(--line);
+    }
+    .sp-filters-bar__team {
+      min-width: 220px;
+      max-width: 290px;
+      flex: 1 1 220px;
+    }
+    .sp-filters-bar__team .field__control {
+      min-height: 48px;
+    }
+    .sp-filters-bar__ics {
+      margin-left: auto;
+    }
+  }
+
+  /* ---------- Filter dialog controls (phone & tablet) --------------------- */
+
+  .sp-filter-dialog {
+    display: grid;
+    gap: 18px;
+  }
+  .sp-filter-dialog__group {
+    display: grid;
+    gap: 6px;
+  }
+  .sp-filter-dialog__label {
+    font-size: var(--t-small);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .sp-filter-dialog__group .tabs {
+    background: var(--plate-press);
+    flex-wrap: wrap;
+  }
+  .sp-filter-dialog__group .tabs__item {
+    color: var(--on-plate);
+  }
+  .sp-filter-dialog__group .tabs__item:hover {
+    background: var(--plate-line);
+  }
+  .sp-filter-dialog__group .tabs__item[aria-pressed='true'] {
+    background: var(--on-plate);
+    color: var(--plate);
+  }
+  .sp-filter-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 6px;
+  }
+  .sp-filter-dialog__actions > :first-child {
+    flex: 1 1 auto;
+  }
+
+  /* ---------- Quiet 44px action button/link on the floor ------------------ */
+
+  .sp-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: 3px;
+    color: var(--on-mat);
+    font-size: var(--t-small);
+    font-weight: 700;
+    font-stretch: 90%;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sp-action:hover,
+  .sp-action:active {
+    background: var(--mat-deep);
+  }
+  .sp-action[aria-expanded='true'] {
+    background: var(--stock);
+    color: var(--ink);
+    --focus: var(--ink);
+  }
+  .sp-action .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .sp-action--primary {
+    background: var(--mat-deep);
+  }
+  .sp-action--primary:hover {
+    background: var(--stock);
+    color: var(--ink);
+  }
+
+  .sp-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    margin-block: -4px;
+    border-radius: 3px;
+    color: var(--on-mat);
+    font-size: var(--t-small);
+    font-weight: 700;
+    font-stretch: 90%;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sp-clear-btn:hover {
+    background: var(--mat);
+  }
+  .sp-clear-btn .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Continuous court line across both columns below the desktop filter bar */
+  @media (min-width: 1024px) {
+    .sp-root .court .court-split > .court-side > .court-section:first-child {
+      border-top: var(--line-w) solid var(--line);
+    }
+  }
+
+  /* ---------- Window load bars (earlier / later match days) --------------- */
+
+  .sp-window-bar {
+    border-top: var(--line-w) solid var(--line);
+    background: var(--mat-deep);
+  }
+
+  .sp-window-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px var(--page);
+    color: var(--on-mat);
+    font-size: var(--t-small);
+    font-weight: 700;
+    font-stretch: 90%;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sp-window-btn:hover,
+  .sp-window-btn:active {
+    background: var(--mat);
+  }
+  .sp-window-btn:focus-visible {
+    outline-offset: -3px;
+  }
+  .sp-window-btn__lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sp-window-btn .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* ---------- Karten view: day by day ------------------------------------- */
+
+  .sp-day-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sp-card {
+    border-top: var(--line-w) solid var(--line);
+  }
+  .sp-card:first-child {
+    border-top: 0;
+  }
+  .sp-card[data-state='live'] {
+    border-top-color: var(--live);
+  }
+
+  .sp-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 12px var(--page) 4px;
+    font-size: var(--t-small);
+  }
+
+  .sp-card__league {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--on-mat-quiet);
+    font-weight: 600;
+    min-width: 0;
+  }
+  .sp-card__league .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--on-mat);
+  }
+
+  /* The matchup straddles the vertical centre line, home left, guest right */
+  .sp-card__matchup {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+    padding: 8px var(--page) 10px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp-card__matchup::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block: 4px;
+    left: 50%;
+    width: var(--line-w);
+    transform: translateX(-50%);
+    background: var(--line);
+    pointer-events: none;
+  }
+  .sp-card[data-state='live'] .sp-card__matchup::before {
+    background: var(--live);
+  }
+  .sp-card__matchup:hover,
+  .sp-card__matchup:active {
+    background: var(--mat-deep);
+  }
+  .sp-card__matchup:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .sp-card__side {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .sp-card__side[data-side='home'] {
+    justify-items: end;
+    text-align: right;
+  }
+  .sp-card__side[data-side='guest'] {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .sp-card__team {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    min-width: 0;
+    font-size: var(--t-name);
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1.15;
+  }
+  .sp-card__side[data-side='home'] .sp-card__team {
+    flex-direction: row-reverse;
+  }
+  .sp-card__team-name {
+    min-width: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+    text-wrap: balance;
+  }
+  .sp-card__side[data-lost] .sp-card__team {
+    font-weight: 500;
+    color: var(--on-mat-quiet);
+  }
+
+  .sp-card__sub {
+    font-size: var(--t-small);
+    font-stretch: 90%;
+    line-height: 1.3;
+    color: var(--on-mat-quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .sp-card__sub b {
+    color: var(--on-mat);
+    font-weight: 700;
+  }
+  .sp-card__side[data-lost] .sp-card__sub b {
+    color: var(--on-mat-quiet);
+    font-weight: 600;
+  }
+
+  /* Hall line and quiet action bar below the centre-line matchup */
+  .sp-card__foot {
+    display: grid;
+    gap: 4px;
+    padding: 0 var(--page) 10px;
+  }
+
+  .sp-card__venue {
+    font-size: var(--t-small);
+    line-height: 1.35;
+    color: var(--on-mat-quiet);
+    overflow-wrap: anywhere;
+  }
+  .sp-card__venue strong {
+    color: var(--on-mat);
+    font-weight: 600;
+  }
+
+  .sp-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+    margin-inline: -10px;
+  }
+
+  .sp-card__notes {
+    margin: 2px var(--page) 10px;
+    padding: 10px 12px;
+    border-radius: 3px;
+    font-size: var(--t-small);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .sp-card__notes p + p {
+    margin-top: 4px;
+  }
+
+  .sp-card__expand {
+    border-top: var(--line-w) solid var(--line);
+  }
+
+  @media (max-width: 399px) {
+    .sp-card__actions {
+      gap: 2px 1px;
+      margin-inline: -6px;
+    }
+    .sp-card__actions .sp-action {
+      padding-inline: 5px;
+      gap: 4px;
+      font-size: var(--t-fine);
+      font-stretch: 82%;
+    }
+    .sp-card__actions .sp-action .icon {
+      width: 0.9375rem;
+      height: 0.9375rem;
+    }
+  }
+
+  @media (max-width: 319px) {
+    .sp-card__matchup {
+      column-gap: 6px;
+    }
+    .sp-card__matchup .tie-cards {
+      --pair-gap: calc(var(--line-w) + 6px);
+    }
+    .sp-card__matchup .number-card {
+      --w: 32px;
+    }
+  }
+  .sp-card[data-state='soon'] .sp-card__matchup::before,
+  .sp-card[data-state='waiting'] .sp-card__matchup::before {
+    display: none;
+  }
+
+  /* ---------- Comments (same look as MatchDetailPage) --------------------- */
+
+  .comments {
+    padding: 16px var(--page) 20px;
+  }
+  .comments__list {
+    display: grid;
+    gap: 20px;
+    max-width: 44rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .comments__author {
+    font-weight: 700;
+    font-stretch: 90%;
+    line-height: 1.3;
+  }
+  .comments__text {
+    margin-top: 5px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- TieNoteBadge (shared component, Zähltafel look) ------------- */
+
+  .sp-note-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--t-fine);
+    font-weight: 700;
+    color: var(--on-mat);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sp-note-badge .icon {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  /* ---------- Liste view extras ------------------------------------------- */
+
+  .sp-list-meta-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+  }
+  .match-row__side[data-side='home'] .sp-list-meta-line {
+    justify-content: flex-end;
+  }
+  .sp-list-row-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sp-list-row-flag .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  /* ---------- Kalender view: wall of small number cards ------------------- */
+
+  .sp-cal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 8px var(--page);
+  }
+
+  .sp-cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sp-cal-title {
+    min-width: 148px;
+    text-align: center;
+  }
+  @media (max-width: 359px) {
+    .sp-cal-nav {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .sp-cal-title {
+      min-width: 0;
+      flex: 1;
+    }
+  }
+
+  .sp-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 2px var(--page) 6px;
+    text-align: center;
+    font-size: var(--t-small);
+    font-weight: 700;
+    font-stretch: 86%;
+    color: var(--on-mat-quiet);
+  }
+
+  .sp-cal-weeks {
+    display: grid;
+    overflow-x: clip;
+  }
+
+  .sp-cal-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 0 var(--page);
+    border-top: var(--line-w) solid var(--line);
+  }
+
+  @media (max-width: 359px) {
+    .sp-cal-weekdays,
+    .sp-cal-week {
+      padding-inline: 4px;
+    }
+  }
+
+  .sp-cal-empty {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    min-height: 36px;
+    padding: 8px 2px 6px;
+    color: var(--on-mat-quiet);
+    font-size: var(--t-small);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp-cal-empty[data-out] {
+    opacity: 0.42;
+  }
+  .sp-cal-empty[data-today] span {
+    padding-bottom: 2px;
+    border-bottom: var(--line-w) solid var(--line);
+    color: var(--on-mat);
+    font-weight: 800;
+  }
+
+  .sp-cal-day {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 64px;
+    padding: 8px 2px 8px;
+    color: inherit;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sp-cal-day[data-out] {
+    opacity: 0.6;
+  }
+  .sp-cal-day:hover {
+    background: var(--mat-deep);
+  }
+  .sp-cal-day:focus-visible {
+    outline-offset: -3px;
+  }
+  .sp-cal-day .number-card {
+    --w: clamp(32px, 8.6vw, 44px);
+    --hang: 8px;
+    --ring-w: 2px;
+  }
+  @media (max-width: 319px) {
+    .sp-cal-day {
+      min-width: 0;
+      padding-inline: 1px;
+    }
+    .sp-cal-day .number-card {
+      --w: 28px;
+    }
+  }
+  .sp-cal-day[aria-pressed='true'] {
+    background: var(--mat-deep);
+    padding-top: 12px;
+  }
+  .sp-cal-day[aria-pressed='true'] .number-card {
+    --hang: 12px;
+  }
+
+  .sp-cal-day__mine {
+    width: 16px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--stock);
+  }
+
+  .sp-cal-day__count {
+    font-size: var(--t-fine);
+    font-weight: 700;
+    font-stretch: 84%;
+    line-height: 1.1;
+    color: var(--on-mat-quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .sp-cal-day[aria-pressed='true'] .sp-cal-day__count {
+    color: var(--on-mat);
+  }
+
+  .sp-cal-day__marks {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .sp-cal-day {
+      min-height: 96px;
+      padding: 10px 4px 10px;
+      gap: 6px;
+    }
+    .sp-cal-day .number-card {
+      --w: 44px;
+      --hang: 10px;
+    }
+    .sp-cal-day[aria-pressed='true'] {
+      padding-top: 14px;
+    }
+    .sp-cal-day[aria-pressed='true'] .number-card {
+      --hang: 14px;
+    }
+    .sp-cal-day__marks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      max-width: 100%;
+    }
+    .sp-cal-day__marks .number-card {
+      --w: 21px;
+      --hang: 0px;
+      --c-margin: 1px;
+    }
+    .sp-cal-day__marks .number-card::before {
+      display: none;
+    }
+    .sp-cal-day__more {
+      font-size: var(--t-fine);
+      font-weight: 700;
+      color: var(--on-mat-quiet);
+    }
+  }
+
+  .sp-cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 10px var(--page) 14px;
+    border-top: var(--line-w) solid var(--line);
+    font-size: var(--t-small);
+    color: var(--on-mat-quiet);
+  }
+
+  /* ---------- Wochenende view --------------------------------------------- */
+
+  .sp-we-cluster {
+    margin: 0 var(--page) 16px;
+    padding: 14px 16px;
+    border-radius: 3px;
+  }
+
+  .sp-we-cluster__list {
+    display: grid;
+    gap: 2px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sp-we-cluster__link {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 8px;
+    margin-inline: -8px;
+    border-radius: 3px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .sp-we-cluster__link:hover {
+    background: var(--plate-press);
+  }
+
+  .sp-we-hall-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp-we-hall-item {
+    display: grid;
+    gap: 10px;
+    padding: 14px var(--page) 18px;
+    border-top: var(--line-w) solid var(--line);
+  }
+  .sp-we-hall-item:first-child {
+    border-top: 0;
+  }
+
+  .sp-we-hall-times {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp-we-hall-times a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 8px;
+    margin-inline: -8px;
+    border-radius: 3px;
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--t-small);
+    line-height: 1.3;
+  }
+  .sp-we-hall-times a:hover {
+    background: var(--mat-deep);
+  }
+
+  .sp-we-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px var(--page) 22px;
+    border-top: var(--line-w) solid var(--line);
+  }
+
+  /* ---------- Hallen view ------------------------------------------------- */
+
+  .sp-halls-search {
+    padding: 14px var(--page) 16px;
+    border-top: var(--line-w) solid var(--line);
+  }
+  .sp-halls-search .field {
+    max-width: 30rem;
+  }
+
+  .sp-halls-grid {
+    display: grid;
+    border-top: var(--line-w) solid var(--line);
+  }
+
+  .sp-hall {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 18px var(--page) 20px;
+    border-top: var(--line-w) solid var(--line);
+    min-width: 0;
+  }
+  .sp-hall:first-child {
+    border-top: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .sp-halls-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sp-hall:nth-child(2) {
+      border-top: 0;
+    }
+    .sp-hall:nth-child(even) {
+      border-left: var(--line-w) solid var(--line);
+    }
+  }
+
+  .sp-hall__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  .sp-hall__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .sp-hall__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sp-hall__matches {
+    display: grid;
+    gap: 2px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp-hall__match-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 44px;
+    padding: 8px 10px;
+    margin-inline: -10px;
+    border-radius: 3px;
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--t-small);
+    line-height: 1.3;
+  }
+  .sp-hall__match-date {
+    color: var(--on-mat-quiet);
+    font-weight: 600;
+  }
+  .sp-hall__match-link:hover {
+    background: var(--mat-deep);
+  }
+
+  /* ---------- Standings sidebar team rows --------------------------------- */
+
+  .sp-sidebar-team-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* ---------- Toast status message ---------------------------------------- */
+
+  .sp-toast {
+    position: fixed;
+    z-index: 41;
+    inset: auto 12px calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px));
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 13px 16px;
+    border-radius: 3px;
+    box-shadow: 0 4px 0 var(--stock-edge);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+}

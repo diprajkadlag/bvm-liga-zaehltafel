@@ -1,0 +1,357 @@
+[
+  {
+    "id": "ludwig-wolker",
+    "name": "Sporthalle",
+    "street": "Ludwig-Wolker-Str. 35",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "1. BV Mülheim",
+    "isHomeHall": true,
+    "courtCount": 9,
+    "notes": "Heimhalle 1. BV Mülheim (Senioren 2–7). Parkplätze direkt an der Ludwig-Wolker-Straße; Hallenzugang über den Schulhof."
+  },
+  {
+    "id": "westenergie",
+    "name": "Westenergie Sporthalle",
+    "street": "An den Sportstätten 6",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "1. BV Mülheim",
+    "isHomeHall": true,
+    "courtCount": 12,
+    "notes": "Bundesliga-Heimhalle (1. BV Mülheim 1). Großer Parkplatz direkt an den Sportstätten."
+  },
+  {
+    "id": "46395-fildekenhalle-rheinstr-6",
+    "name": "Fildekenhalle",
+    "street": "Rheinstr. 6",
+    "postalCode": "46395",
+    "city": "Bocholt",
+    "clubAffiliation": "1. BC/TuB Bocholt",
+    "isHomeHall": false
+  },
+  {
+    "id": "44866-sph-maerkisches-gymn-wattenscheid-saarlandstr-44",
+    "name": "SpH Märkisches Gymn. Wattenscheid",
+    "street": "Saarlandstr. 44",
+    "postalCode": "44866",
+    "city": "Bochum-Wattenscheid",
+    "clubAffiliation": "SSV WBG Bochum",
+    "isHomeHall": false
+  },
+  {
+    "id": "46236-sph-a-d-berufsschule-gladbecker-str-81",
+    "name": "SpH a.d.Berufsschule",
+    "street": "Gladbecker Str. 81",
+    "postalCode": "46236",
+    "city": "Bottrop",
+    "clubAffiliation": "Bottroper BG",
+    "isHomeHall": false
+  },
+  {
+    "id": "46242-sph-august-everding-rs-gorch-fock-str-21",
+    "name": "SpH August-Everding-RS",
+    "street": "Gorch-Fock-Str. 21",
+    "postalCode": "46242",
+    "city": "Bottrop-Fuhlenbrock",
+    "clubAffiliation": "BC 89 Bottrop",
+    "isHomeHall": false
+  },
+  {
+    "id": "46535-th-theodor-heuss-gymnasium-voerder-str-30",
+    "name": "TH Theodor-Heuss-Gymnasium",
+    "street": "Voerder Str. 30",
+    "postalCode": "46535",
+    "city": "Dinslaken",
+    "clubAffiliation": "MTV Rheinwacht Dinslaken",
+    "isHomeHall": false
+  },
+  {
+    "id": "46284-th-josefschule-hellweg-7",
+    "name": "TH Josefschule",
+    "street": "Hellweg 7",
+    "postalCode": "46284",
+    "city": "Dorsten-Hervest",
+    "clubAffiliation": "BVH Dorsten",
+    "isHomeHall": false
+  },
+  {
+    "id": "47057-sph-berufskolleg-neudorf-carstanjenstr-10",
+    "name": "SpH Berufskolleg Neudorf",
+    "street": "Carstanjenstr. 10",
+    "postalCode": "47057",
+    "city": "Duisburg",
+    "clubAffiliation": "DSC Kaiserberg",
+    "isHomeHall": false
+  },
+  {
+    "id": "47198-th-schule-am-lutherpark-schillerstrasse-124",
+    "name": "TH Schule am Lutherpark",
+    "street": "Schillerstraße 124",
+    "postalCode": "47198",
+    "city": "Duisburg",
+    "clubAffiliation": "Homberger TV",
+    "isHomeHall": false
+  },
+  {
+    "id": "47198-wilhelm-otto-sph-am-friesenplatz-friesenplatz-1",
+    "name": "Wilhelm-Otto-SpH am Friesenplatz",
+    "street": "Friesenplatz 1",
+    "postalCode": "47198",
+    "city": "Duisburg-Homberg",
+    "clubAffiliation": "Homberger TV",
+    "isHomeHall": false
+  },
+  {
+    "id": "47259-schulzentrum-biegerhof-sph-1-am-ziegelkamp-7",
+    "name": "Schulzentrum Biegerhof SpH 1",
+    "street": "Am Ziegelkamp 7",
+    "postalCode": "47259",
+    "city": "Duisburg-Huckingen",
+    "clubAffiliation": "SG Duisburg-Süd",
+    "isHomeHall": false
+  },
+  {
+    "id": "47226-sporthalle-friedrich-ebert-str-106",
+    "name": "Sporthalle",
+    "street": "Friedrich-Ebert-Str. 106",
+    "postalCode": "47226",
+    "city": "Duisburg-Rheinhausen",
+    "clubAffiliation": "OSC Rheinhausen",
+    "isHomeHall": false
+  },
+  {
+    "id": "46446-schulzentrum-hansastrasse-3",
+    "name": "Schulzentrum",
+    "street": "Hansastraße 3",
+    "postalCode": "46446",
+    "city": "Emmerich",
+    "clubAffiliation": "Eintracht Emmerich",
+    "isHomeHall": false
+  },
+  {
+    "id": "45355-sph-bergeborbeck-friedrich-lange-str-15",
+    "name": "SpH Bergeborbeck",
+    "street": "Friedrich-Lange-Str. 15",
+    "postalCode": "45355",
+    "city": "Essen",
+    "clubAffiliation": "BC RW Borbeck",
+    "isHomeHall": false
+  },
+  {
+    "id": "45239-sph-mariengymnasium-brueckstr-108",
+    "name": "SpH Mariengymnasium",
+    "street": "Brückstr. 108",
+    "postalCode": "45239",
+    "city": "Essen",
+    "clubAffiliation": "DJK BV Essen-Werden",
+    "isHomeHall": false
+  },
+  {
+    "id": "45127-sph-schule-am-steeler-tor-gustav-hicking-strasse-9",
+    "name": "SpH Schule am Steeler Tor",
+    "street": "Gustav-Hicking-Straße 9",
+    "postalCode": "45127",
+    "city": "Essen",
+    "clubAffiliation": "1. Essener BC",
+    "isHomeHall": false
+  },
+  {
+    "id": "45355-th-schlosswiese-schlosswiese-79",
+    "name": "TH Schloßwiese",
+    "street": "Schloßwiese 79",
+    "postalCode": "45355",
+    "city": "Essen",
+    "clubAffiliation": "BC RW Borbeck",
+    "isHomeHall": false
+  },
+  {
+    "id": "45133-sph-goetheschule-walter-sachsse-weg-6",
+    "name": "SpH Goetheschule",
+    "street": "Walter-Sachsse-Weg 6",
+    "postalCode": "45133",
+    "city": "Essen-Bredeney",
+    "clubAffiliation": "OSC BG Essen-Werden",
+    "isHomeHall": false
+  },
+  {
+    "id": "45891-sph-gs-berger-feld-adenauerallee-110",
+    "name": "SpH GS Berger Feld",
+    "street": "Adenauerallee 110",
+    "postalCode": "45891",
+    "city": "Gelsenkirchen-Buer",
+    "clubAffiliation": "PSV Gelsenkirchen-Buer",
+    "isHomeHall": false
+  },
+  {
+    "id": "45968-sph-brauck-kortenkamp-19",
+    "name": "SpH Brauck",
+    "street": "Kortenkamp 19",
+    "postalCode": "45968",
+    "city": "Gladbeck-Brauck",
+    "clubAffiliation": "Gladbecker FC",
+    "isHomeHall": false
+  },
+  {
+    "id": "33335-sph-alte-ziegelei-friedrichsdorf-friedrichsdorfer-str-",
+    "name": "SpH Alte Ziegelei Friedrichsdorf",
+    "street": "Friedrichsdorfer Str. 231",
+    "postalCode": "33335",
+    "city": "Gütersloh",
+    "clubAffiliation": "TuS Friedrichsdorf",
+    "isHomeHall": false
+  },
+  {
+    "id": "59077-sph-alfred-delp-schule-kobbenskamp-23-a",
+    "name": "SpH Alfred-Delp-Schule",
+    "street": "Kobbenskamp 23 a",
+    "postalCode": "59077",
+    "city": "Hamm-Pelkum",
+    "clubAffiliation": "BC Herringen",
+    "isHomeHall": false
+  },
+  {
+    "id": "44625-sph-erich-fried-gesamtschule-grabenstr-14",
+    "name": "SpH Erich-Fried-Gesamtschule",
+    "street": "Grabenstr. 14",
+    "postalCode": "44625",
+    "city": "Herne",
+    "clubAffiliation": "BC Westfalia Herne",
+    "isHomeHall": false
+  },
+  {
+    "id": "45699-th-staedt-gymnasium-gartenstr-40",
+    "name": "TH Städt.Gymnasium",
+    "street": "Gartenstr. 40",
+    "postalCode": "45699",
+    "city": "Herten",
+    "clubAffiliation": "1. BC Herten",
+    "isHomeHall": false
+  },
+  {
+    "id": "33161-sph-an-der-muehlenschule-sennestr-144",
+    "name": "SpH an der Mühlenschule",
+    "street": "Sennestr. 144",
+    "postalCode": "33161",
+    "city": "Hövelhof",
+    "clubAffiliation": "BC Phönix Hövelhof",
+    "isHomeHall": false
+  },
+  {
+    "id": "47533-sph-konrad-adenauer-schule-kellen-postdeich-42a",
+    "name": "SpH Konrad-Adenauer-Schule Kellen",
+    "street": "Postdeich 42a",
+    "postalCode": "47533",
+    "city": "Kleve",
+    "clubAffiliation": "Badminton Club Kleve",
+    "isHomeHall": false
+  },
+  {
+    "id": "59348-drei-burgen-arena-konrad-adenauer-strasse-7",
+    "name": "Drei-Burgen-Arena",
+    "street": "Konrad-Adenauer-Straße 7",
+    "postalCode": "59348",
+    "city": "Lüdinghausen",
+    "clubAffiliation": "SC Union 08 Lüdinghausen",
+    "isHomeHall": false
+  },
+  {
+    "id": "von-bock",
+    "name": "Otto-Pankok-Gymnasium",
+    "street": "von Bock Str. 81",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "VfB GW Mülheim",
+    "isHomeHall": false
+  },
+  {
+    "id": "45468-sph-karl-ziegler-gymn-schulstr-2",
+    "name": "SpH Karl-Ziegler-Gymn.",
+    "street": "Schulstr. 2",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "1. BV Mülheim",
+    "isHomeHall": false
+  },
+  {
+    "id": "45472-sph-schulzentrum-heimaterde-kleiststr-50",
+    "name": "SpH Schulzentrum Heimaterde",
+    "street": "Kleiststr. 50",
+    "postalCode": "45472",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "1. BV Mülheim",
+    "isHomeHall": false
+  },
+  {
+    "id": "45478-turnhalle-speldorf-saarnerstr-322-330",
+    "name": "Turnhalle Speldorf",
+    "street": "Saarnerstr. 322-330",
+    "postalCode": "45478",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "TSV Viktoria Mülheim",
+    "isHomeHall": false
+  },
+  {
+    "id": "46049-sph-west-duisburger-str-241",
+    "name": "SpH West",
+    "street": "Duisburger Str. 241",
+    "postalCode": "46049",
+    "city": "Oberhausen-Buschhausen",
+    "clubAffiliation": "DJK Adler Oberhausen",
+    "isHomeHall": false
+  },
+  {
+    "id": "46119-th-friesenhuegel-kapellenstr-84",
+    "name": "TH Friesenhügel",
+    "street": "Kapellenstr. 84",
+    "postalCode": "46119",
+    "city": "Oberhausen-Osterfeld",
+    "clubAffiliation": "Tbd. Osterfeld",
+    "isHomeHall": false
+  },
+  {
+    "id": "46147-sportzentrum-nord-oranienstr-148",
+    "name": "Sportzentrum Nord",
+    "street": "Oranienstr. 148",
+    "postalCode": "46147",
+    "city": "Oberhausen-Schmachtendorf",
+    "clubAffiliation": "Spvgg Sterkrade-Nord",
+    "isHomeHall": false
+  },
+  {
+    "id": "45661-sporthalle-sauerbruchstr-10",
+    "name": "Sporthalle",
+    "street": "Sauerbruchstr. 10",
+    "postalCode": "45661",
+    "city": "Recklinghausen",
+    "clubAffiliation": "1. BC Recklinghausen",
+    "isHomeHall": false
+  },
+  {
+    "id": "46459-neue-turnhalle-der-realschule-westring-4",
+    "name": "Neue Turnhalle der Realschule",
+    "street": "Westring 4",
+    "postalCode": "46459",
+    "city": "Rees",
+    "clubAffiliation": "SV Rees",
+    "isHomeHall": false
+  },
+  {
+    "id": "47638-halle-i-der-hauptschule-fontanestr-1",
+    "name": "Halle I der Hauptschule",
+    "street": "Fontanestr. 1",
+    "postalCode": "47638",
+    "city": "Straelen",
+    "clubAffiliation": "SV Straelen",
+    "isHomeHall": false
+  },
+  {
+    "id": "46485-rundsporthalle-an-de-tent-11",
+    "name": "Rundsporthalle",
+    "street": "An de Tent 11",
+    "postalCode": "46485",
+    "city": "Wesel",
+    "clubAffiliation": "BV RW Wesel",
+    "isHomeHall": false
+  }
+]

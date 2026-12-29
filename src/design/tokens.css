@@ -1,0 +1,179 @@
+/*
+ * Design "Zähltafel": colours, type and measures. See DESIGN.md.
+ * Every component takes its values from here. Never write a colour elsewhere.
+ */
+
+/* DINish, licence OFL (fonts/OFL.txt). One file: width 75–100, weight 400–900. */
+@font-face {
+  font-family: 'DINish';
+  src: url('./fonts/dinish-bvm.woff2') format('woff2');
+  font-weight: 400 900;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Until the font file is there: system fonts scaled to the width of DINish,
+   so no line breaks change when the real font arrives. */
+@font-face {
+  font-family: 'DINish Ersatz';
+  src: local('Roboto'), local('Arial'), local('Liberation Sans');
+  font-stretch: 90% 100%;
+  size-adjust: 92%;
+  ascent-override: 106%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DINish Ersatz';
+  src: local('Roboto Condensed'), local('Arial Narrow'), local('Roboto'),
+    local('Arial');
+  font-stretch: 75% 89%;
+  size-adjust: 86%;
+  ascent-override: 114%;
+  descent-override: 34%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Floor of the hall */
+  --mat: #0f5b53;
+  --mat-deep: #0a423c;
+  --line: #ffffff;
+  --on-mat: #ffffff;
+  --on-mat-quiet: #cde2dc;
+
+  /* Number cards */
+  --stock: #f5f6f3;
+  --stock-low: #e4e7e1;
+  --stock-edge: #9faca5;
+  --stock-fold: #93a099;
+  --ink: #000000;
+  --ink-quiet: #46504c;
+  --ink-faded: #7a8580;
+  --ring: #c9d6d1;
+
+  /* Cards in the choice at the top that nobody has chosen */
+  --rail: #0a423c;
+  --rail-low: #083832;
+  --rail-edge: #052925;
+
+  /* Name plates, fields, long text */
+  --plate: #f5f6f3;
+  --plate-press: #dfe4dd;
+  --plate-line: #c3cbc5;
+  --on-plate: #000000;
+  --on-plate-quiet: #46504c;
+
+  /* The BVM side. Always with a margin of card stock (see DESIGN.md). */
+  --bvm: #930404;
+  --bvm-low: #7c0303;
+  --bvm-fold: #4d0101;
+  --on-bvm: #ffffff;
+  --on-bvm-faded: #dca3a3;
+
+  /* Live, and nothing else */
+  --live: #ffc800;
+  --live-low: #efb800;
+  --live-edge: #8f6f00;
+  --on-live: #000000;
+
+  /* Type */
+  --font-din: 'DINish', 'DINish Ersatz', system-ui, sans-serif;
+  --t-h1: 2.125rem;
+  --t-h2: 1.5rem;
+  --t-lead: 1.25rem;
+  --t-name: 1.0625rem;
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-fine: 0.8125rem;
+
+  /* One line width, as on a real court: 40 mm of 6.10 m */
+  --line-w: clamp(2px, 0.66vw, 3px);
+  --page: 16px;
+  --court: 1440px;
+  --bar-h: 56px;
+  --nav-h: 64px;
+
+  /* Width of a number card in lists */
+  --card-m: 44px;
+  --card-s: 30px;
+}
+
+@media (max-width: 359px) {
+  :root {
+    --page: 12px;
+    --card-m: 38px;
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --page: 24px;
+    --card-m: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page: 32px;
+    --line-w: 4px;
+    --bar-h: 72px;
+    --nav-h: 0px;
+    --t-h1: 3.25rem;
+    --t-h2: 1.75rem;
+  }
+}
+
+/* The light in the hall is off: a very dark floor, the cards stay bright */
+.dark {
+  color-scheme: dark;
+
+  --mat: #0a1e1b;
+  --mat-deep: #04100e;
+  --line: #6f8b84;
+  --on-mat: #f0f4f2;
+  --on-mat-quiet: #a5bbb5;
+
+  --stock: #e3e6e0;
+  --stock-low: #d1d5ce;
+  --stock-edge: #7c8983;
+  --stock-fold: #7c8983;
+  --ink-faded: #6b7671;
+  --ring: #9fb1ab;
+
+  --rail: #17332e;
+  --rail-low: #122a26;
+  --rail-edge: #030b0a;
+
+  --plate: #16312c;
+  --plate-press: #1f4039;
+  --plate-line: #35584f;
+  --on-plate: #f0f4f2;
+  --on-plate-quiet: #a5bbb5;
+}
+
+/* Archive season: a grey floor, so nobody takes old results for new ones */
+[data-archive] {
+  --mat: #47524f;
+  --mat-deep: #343d3b;
+  --on-mat-quiet: #dce3e0;
+  --rail: #343d3b;
+  --rail-low: #2c3432;
+  --rail-edge: #1c2221;
+}
+.dark[data-archive] {
+  --mat: #1b201f;
+  --mat-deep: #101413;
+  --line: #84908c;
+  --on-mat-quiet: #b3beba;
+  --plate: #2c3432;
+  --plate-press: #394340;
+  --plate-line: #56625e;
+  --on-plate-quiet: #b3beba;
+  --rail: #2c3432;
+  --rail-low: #242b29;
+  --rail-edge: #0b0e0d;
+}

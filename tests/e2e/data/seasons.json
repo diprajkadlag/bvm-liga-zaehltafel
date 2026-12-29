@@ -1,0 +1,24 @@
+[
+  {
+    "id": "2026-27",
+    "label": "Saison 2026/27",
+    "shortLabel": "2026/27",
+    "status": "active",
+    "turnierDeConfig": {
+      "sourceType": "dbv-turnier",
+      "tournamentId": "D6F7A756-39F3-4CB4-8F27-0E30E0421F4A",
+      "clubId": "30"
+    }
+  },
+  {
+    "id": "2025-26",
+    "label": "Saison 2025/26",
+    "shortLabel": "2025/26",
+    "status": "archived",
+    "turnierDeConfig": {
+      "sourceType": "dbv-turnier",
+      "tournamentId": "925D6245-1FA1-496D-9810-1439487E5801",
+      "clubId": "36"
+    }
+  }
+]

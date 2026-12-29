@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+@import './design/tokens.css';
+@import './design/parts.css';
+@import './design/shell.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The design tokens as Tailwind classes: bg-mat, text-on-mat-quiet, bg-stock … */
+@theme inline {
+  --font-sans: var(--font-din);
+  --color-mat: var(--mat);
+  --color-mat-deep: var(--mat-deep);
+  --color-line: var(--line);
+  --color-on-mat: var(--on-mat);
+  --color-on-mat-quiet: var(--on-mat-quiet);
+  --color-stock: var(--stock);
+  --color-stock-low: var(--stock-low);
+  --color-ink: var(--ink);
+  --color-ink-quiet: var(--ink-quiet);
+  --color-plate: var(--plate);
+  --color-on-plate: var(--on-plate);
+  --color-on-plate-quiet: var(--on-plate-quiet);
+  --color-bvm: var(--bvm);
+  --color-live: var(--live);
+}
+
+@media print {
+  .no-print,
+  .doc-print-hide {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

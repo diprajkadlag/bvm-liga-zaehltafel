@@ -1,0 +1,615 @@
+/*
+ * The match page: one court for the whole evening. It uses the tokens and the
+ * shared parts. Every rule here belongs to a component in components/match.
+ */
+
+@layer components {
+  /* ---------- Head: way back, what happened, when ------------------------ */
+
+  .match-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    padding: 4px var(--page) 16px;
+  }
+  .match-head__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-inline: -8px;
+  }
+  .match-head__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 2px;
+  }
+  .match-head__line .status-tag {
+    min-height: 30px;
+    padding-inline: 11px;
+    font-size: var(--t-body);
+  }
+  .match-head__meta {
+    display: grid;
+    gap: 2px;
+    margin-top: 2px;
+  }
+  .match-head__meta p {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  /* A quiet action: an icon and a word, without a card */
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    font-stretch: 90%;
+    line-height: 1.15;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .text-btn:hover {
+    background: var(--mat-deep);
+  }
+  .text-btn:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (min-width: 1024px) {
+    .match-head {
+      min-height: 0;
+      padding-block: 10px 20px;
+    }
+    .match-head__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 20px;
+    }
+  }
+
+  /* ---------- Captain hints on the match page ---------------------------- */
+
+  .captain-hints {
+    display: grid;
+    gap: 12px;
+    padding: 0 var(--page) 20px;
+  }
+
+  /* ---------- The games: a plate for each winner --------------------------- */
+
+  .games {
+    --net: 88px;
+    position: relative;
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 0 16px;
+    list-style: none;
+  }
+  /* The centre line runs through the whole evening, starting cleanly under row 1 label */
+  .games::before {
+    content: '';
+    position: absolute;
+    inset: 14px auto 0 50%;
+    width: var(--line-w);
+    transform: translateX(-50%);
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  @media (max-width: 340px) {
+    .games {
+      --net: 80px;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .games {
+      --net: 100px;
+    }
+  }
+
+  .game__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--net) minmax(0, 1fr);
+    width: 100%;
+    min-height: 74px;
+    text-align: inherit;
+  }
+  .game[data-state='ahead'] .game__row {
+    min-height: 62px;
+  }
+
+  .game__side {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 9px 10px;
+    font-size: var(--t-name);
+    font-weight: 400;
+    font-stretch: 80%;
+    line-height: 1.18;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .game__side {
+      padding: 10px 16px;
+    }
+  }
+  .game__side[data-side='home'] {
+    text-align: right;
+  }
+  .game__name {
+    min-width: 0;
+  }
+
+  /* Opponent winning plate stays bright card stock in both light and dark modes */
+  .game__side[data-won] {
+    background: var(--stock);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .game__side[data-won][data-side='home'] {
+    border-radius: 0 3px 3px 0;
+  }
+  .game__side[data-won][data-side='guest'] {
+    border-radius: 3px 0 0 3px;
+  }
+
+  /* Crimson needs its margin of card stock. The outer side ends at the edge. */
+  .game__side[data-won][data-bvm] {
+    background: var(--bvm);
+    color: var(--on-bvm);
+    box-shadow:
+      inset 0 2px 0 var(--stock),
+      inset 0 -2px 0 var(--stock),
+      inset var(--inner-edge) 0 0 var(--stock);
+  }
+  .game__side[data-side='home'] {
+    --inner-edge: -2px;
+  }
+  .game__side[data-side='guest'] {
+    --inner-edge: 2px;
+  }
+
+  .game__note {
+    font-size: var(--t-small);
+    font-weight: 400;
+    font-stretch: 90%;
+    line-height: 1.25;
+  }
+  .game__note--strong {
+    font-weight: 600;
+  }
+  .game__side:not([data-won]) .game__note {
+    color: var(--on-mat-quiet);
+  }
+  .game__side:not([data-won]) .game__note--strong {
+    color: var(--on-mat);
+  }
+  .game__side[data-won]:not([data-bvm]) .game__note {
+    color: var(--ink-quiet);
+  }
+  .game__side[data-won][data-bvm] .game__note {
+    color: var(--on-bvm-faded);
+  }
+
+  .game__net {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    padding-block: 0 6px;
+  }
+  .game[data-state='ahead'] .game__net {
+    gap: 0;
+    padding-top: 6px;
+  }
+
+  .game__label {
+    min-width: 48px;
+    padding: 1px 6px 2px;
+    background: var(--mat);
+    text-align: center;
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .game__word {
+    padding: 2px 6px 3px;
+    background: var(--mat);
+    color: var(--on-mat-quiet);
+    text-align: center;
+    font-size: var(--t-fine);
+    font-weight: 600;
+    font-stretch: 88%;
+    line-height: 1.25;
+  }
+
+  .game__set {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: calc(var(--line-w) + 14px);
+    width: 80px;
+    font-size: 1.25rem;
+    font-stretch: 84%;
+    line-height: 1.24;
+    color: var(--on-mat-quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 340px) {
+    .game__set {
+      width: 74px;
+      column-gap: calc(var(--line-w) + 10px);
+      font-size: 1.125rem;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .game__set {
+      width: 88px;
+    }
+  }
+  .game__set > :first-child {
+    text-align: right;
+  }
+  .game__set > [data-won] {
+    font-weight: 800;
+    color: var(--on-mat);
+  }
+  /* Points awarded by the rules stay bold for the winner, slightly calmer than played sets */
+  .game__set[data-credited] > [data-won] {
+    font-weight: 800;
+    color: var(--on-mat);
+  }
+
+  .game__remark {
+    position: relative;
+    z-index: 1;
+    margin-inline: auto;
+    max-width: 34rem;
+    padding: 3px var(--page) 10px;
+    background: var(--mat);
+    text-align: center;
+    font-size: var(--t-small);
+    line-height: 1.4;
+    color: var(--on-mat-quiet);
+    overflow-wrap: anywhere;
+  }
+
+  /* A captain can tap each game */
+  button.game__row,
+  button.running-game {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.game__row:hover,
+  button.running-game:hover {
+    background: var(--mat-deep);
+  }
+  button.game__row:hover .game__label,
+  button.game__row:hover .game__word,
+  button.running-game:hover .running-game__no {
+    background: var(--mat-deep);
+  }
+  button.game__row:focus-visible,
+  button.running-game:focus-visible {
+    outline-offset: -4px;
+  }
+  .game__edit {
+    position: relative;
+    margin-top: 4px;
+    padding: 3px 9px 4px;
+    border-radius: 3px;
+    background: var(--stock);
+    color: var(--ink);
+    box-shadow: 0 2px 0 var(--stock-edge);
+    font-size: var(--t-small);
+    font-weight: 700;
+    font-stretch: 90%;
+    line-height: 1.2;
+  }
+
+  /* ---------- On the court now: yellow cards ------------------------------- */
+
+  .running-games {
+    container-type: inline-size;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .running-game {
+    --net: 88px;
+    --run-card: min(calc((100cqw - var(--net)) / 2 - var(--page) - 10px), 150px);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--net) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    width: 100%;
+    padding-bottom: 18px;
+    text-align: inherit;
+  }
+  @media (max-width: 340px) {
+    .running-game {
+      --net: 76px;
+    }
+  }
+
+  .running-game__names {
+    display: grid;
+    align-content: end;
+    gap: 4px;
+    min-width: 0;
+    padding: 6px 10px 9px var(--page);
+    font-size: var(--t-lead);
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1.15;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+    overflow-wrap: anywhere;
+  }
+  .running-game__names[data-side='home'] {
+    text-align: right;
+  }
+  .running-game__names[data-side='guest'] {
+    padding: 6px var(--page) 9px 10px;
+  }
+  .running-game__empty {
+    font-size: var(--t-small);
+    font-weight: 400;
+    font-stretch: 90%;
+    color: var(--on-mat-quiet);
+  }
+  .running-game__label {
+    align-self: end;
+    justify-self: center;
+    padding-bottom: 9px;
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* Yellow tape: the cards hang on it, and it separates the two halves */
+  .running-game__half,
+  .running-game__net {
+    border-top: var(--line-w) solid var(--live);
+  }
+  .running-game__half {
+    display: grid;
+    padding: 12px 10px 0 var(--page);
+  }
+  .running-game__half[data-side='home'] {
+    justify-items: end;
+  }
+  .running-game__half[data-side='guest'] {
+    justify-items: start;
+    padding: 12px var(--page) 0 10px;
+  }
+  .running-game__half .number-card {
+    --w: var(--run-card);
+    --hang: 12px;
+    --ring-w: 4px;
+  }
+  .running-game__net {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 2px;
+    padding-top: 12px;
+  }
+  .running-game__net::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto -18px 50%;
+    width: var(--line-w);
+    transform: translateX(-50%);
+    background: var(--live);
+  }
+  .running-game__net > * {
+    position: relative;
+  }
+  .running-game__no {
+    padding: 2px 6px;
+    background: var(--mat);
+    font-size: var(--t-small);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* ---------- Opponent lineup panel (?guestLineup=…) ----------------------- */
+
+  .opponent-panel {
+    display: grid;
+    gap: 18px;
+    padding: 18px var(--page) 24px;
+  }
+  .opponent-panel__head {
+    display: grid;
+    gap: 6px;
+    max-width: 44rem;
+  }
+  .opponent-panel__scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .opponent-panel__form {
+    display: grid;
+    gap: 18px;
+    max-width: 44rem;
+  }
+  .opponent-panel__games {
+    display: grid;
+    gap: 16px;
+  }
+  .opponent-panel__game {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 0 0;
+    border: 0;
+    border-top: var(--line-w) solid var(--line);
+  }
+  .opponent-panel__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    padding: 0;
+    margin-bottom: 2px;
+  }
+  .opponent-panel__code {
+    font-size: var(--t-lead);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 1.15;
+  }
+  .opponent-panel__inputs {
+    display: grid;
+    gap: 8px;
+  }
+  @media (min-width: 520px) {
+    .opponent-panel__inputs[data-slots='2'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .opponent-panel__reuse {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .opponent-panel__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 3px;
+    background: var(--rail);
+    color: var(--on-mat);
+    box-shadow: inset 0 0 0 2px var(--rail-low);
+    font-size: var(--t-small);
+    font-weight: 600;
+    font-stretch: 86%;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .opponent-panel__chip:hover {
+    background: var(--mat-deep);
+  }
+  .opponent-panel__chip .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .opponent-panel__submit {
+    width: 100%;
+    min-height: 52px;
+  }
+
+  /* ---------- Comments: one light sheet for long text ---------------------- */
+
+  .comments {
+    padding: 16px var(--page) 20px;
+  }
+  .comments__list {
+    display: grid;
+    gap: 22px;
+    max-width: 44rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .comments__author {
+    font-weight: 700;
+    font-stretch: 90%;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .comments__text {
+    margin-top: 5px;
+    line-height: 1.5;
+    white-space: pre-line;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Table: only the two teams of this match are light ------------- */
+
+  .group-table__team {
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+    overflow-wrap: anywhere;
+  }
+  .group-table .slot-board tr[data-opponent] td:not(.slot-board__place),
+  .group-table .slot-board tr[data-opponent] th[scope='row'] {
+    background: var(--stock);
+    color: var(--ink);
+  }
+  .group-table .slot-board tr[data-opponent] .slot-board__quiet {
+    color: var(--ink-quiet);
+  }
+  .group-table .slot-board tr[data-rest] td:not(.slot-board__place),
+  .group-table .slot-board tr[data-rest] th[scope='row'] {
+    background: var(--rail);
+    color: var(--on-mat);
+  }
+  .group-table .slot-board tr[data-rest] .slot-board__quiet {
+    color: var(--on-mat-quiet);
+  }
+
+  /* ---------- A short message above the page choice --------------------------- */
+
+  .page-message {
+    position: fixed;
+    z-index: 41;
+    inset: auto 12px calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px));
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 13px 16px;
+    border-radius: 3px;
+    box-shadow: 0 4px 0 var(--stock-edge);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .match-place {
+    display: grid;
+    gap: 14px;
+    padding: 0 var(--page) 22px;
+  }
+
+  .match-foot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 18px var(--page) 22px;
+  }
+}

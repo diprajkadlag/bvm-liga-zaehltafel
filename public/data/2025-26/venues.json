@@ -1,0 +1,247 @@
+[
+  {
+    "id": "51427-sph-refrath-steinbreche-1",
+    "name": "SpH Refrath",
+    "street": "Steinbreche 1",
+    "postalCode": "51427",
+    "city": "Bergisch Gladbach"
+  },
+  {
+    "id": "53225-erwin-kranz-halle-limpericher-str-141",
+    "name": "Erwin-Kranz-Halle",
+    "street": "Limpericher Str. 141",
+    "postalCode": "53225",
+    "city": "Bonn-Beuel"
+  },
+  {
+    "id": "46236-sph-a-d-berufsschule-gladbecker-str-81",
+    "name": "SpH a.d.Berufsschule",
+    "street": "Gladbecker Str. 81",
+    "postalCode": "46236",
+    "city": "Bottrop"
+  },
+  {
+    "id": "46242-sph-august-everding-rs-gorch-fock-str-21",
+    "name": "SpH August-Everding-RS",
+    "street": "Gorch-Fock-Str. 21",
+    "postalCode": "46242",
+    "city": "Bottrop-Fuhlenbrock"
+  },
+  {
+    "id": "45711-sph-hagem-grundschulzentrum-mozartstr-1",
+    "name": "SpH Hagem (Grundschulzentrum)",
+    "street": "Mozartstr. 1",
+    "postalCode": "45711",
+    "city": "Datteln"
+  },
+  {
+    "id": "46537-sph-friedrich-althoff-schule-am-stadtbad-9",
+    "name": "SpH Friedrich-Althoff-Schule",
+    "street": "Am Stadtbad 9",
+    "postalCode": "46537",
+    "city": "Dinslaken"
+  },
+  {
+    "id": "46535-th-theodor-heuss-gymnasium-voerder-str-30",
+    "name": "TH Theodor-Heuss-Gymnasium",
+    "street": "Voerder Str. 30",
+    "postalCode": "46535",
+    "city": "Dinslaken"
+  },
+  {
+    "id": "47057-sph-berufskolleg-neudorf-carstanjenstr-10",
+    "name": "SpH Berufskolleg Neudorf",
+    "street": "Carstanjenstr. 10",
+    "postalCode": "47057",
+    "city": "Duisburg"
+  },
+  {
+    "id": "47198-wilhelm-otto-sph-am-friesenplatz-friesenplatz-1",
+    "name": "Wilhelm-Otto-SpH am Friesenplatz",
+    "street": "Friesenplatz 1",
+    "postalCode": "47198",
+    "city": "Duisburg-Homberg"
+  },
+  {
+    "id": "47226-sporthalle-friedrich-ebert-str-106",
+    "name": "Sporthalle",
+    "street": "Friedrich-Ebert-Str. 106",
+    "postalCode": "47226",
+    "city": "Duisburg-Rheinhausen"
+  },
+  {
+    "id": "45355-sph-bergeborbeck-friedrich-lange-str-15",
+    "name": "SpH Bergeborbeck",
+    "street": "Friedrich-Lange-Str. 15",
+    "postalCode": "45355",
+    "city": "Essen"
+  },
+  {
+    "id": "45127-sph-schule-am-steeler-tor-gustav-hicking-strasse-9",
+    "name": "SpH Schule am Steeler Tor",
+    "street": "Gustav-Hicking-Straße 9",
+    "postalCode": "45127",
+    "city": "Essen"
+  },
+  {
+    "id": "45239-sph-mariengymnasium-brueckstr-108",
+    "name": "SpH Mariengymnasium",
+    "street": "Brückstr. 108",
+    "postalCode": "45239",
+    "city": "Essen"
+  },
+  {
+    "id": "45133-sph-goetheschule-walter-sachsse-weg-6",
+    "name": "SpH Goetheschule",
+    "street": "Walter-Sachsse-Weg 6",
+    "postalCode": "45133",
+    "city": "Essen-Bredeney"
+  },
+  {
+    "id": "45309-sph-gustav-heinemann-gs-schonnebeckhoefe-58-64",
+    "name": "SpH Gustav-Heinemann-GS",
+    "street": "Schonnebeckhöfe 58-64",
+    "postalCode": "45309",
+    "city": "Essen-Schonnebeck"
+  },
+  {
+    "id": "45894-sph-leibniz-gymn-breddestr-21",
+    "name": "SpH Leibniz Gymn.",
+    "street": "Breddestr. 21",
+    "postalCode": "45894",
+    "city": "Gelsenkirchen"
+  },
+  {
+    "id": "45891-sph-gs-berger-feld-adenauerallee-110",
+    "name": "SpH GS Berger Feld",
+    "street": "Adenauerallee 110",
+    "postalCode": "45891",
+    "city": "Gelsenkirchen-Buer"
+  },
+  {
+    "id": "45968-sph-brauck-kortenkamp-19",
+    "name": "SpH Brauck",
+    "street": "Kortenkamp 19",
+    "postalCode": "45968",
+    "city": "Gladbeck-Brauck"
+  },
+  {
+    "id": "58119-sph-wiesenstrasse-wiesenstr",
+    "name": "SpH Wiesenstraße",
+    "street": "Wiesenstr.",
+    "postalCode": "58119",
+    "city": "Hagen-Hohenlimburg"
+  },
+  {
+    "id": "44625-sph-erich-fried-gesamtschule-grabenstr-14",
+    "name": "SpH Erich-Fried-Gesamtschule",
+    "street": "Grabenstr. 14",
+    "postalCode": "44625",
+    "city": "Herne"
+  },
+  {
+    "id": "50676-sph-severinstrasse-severinstr-235-245",
+    "name": "SpH Severinstraße",
+    "street": "Severinstr. 235/245",
+    "postalCode": "50676",
+    "city": "Köln"
+  },
+  {
+    "id": "59348-drei-burgen-arena-konrad-adenauer-strasse-7",
+    "name": "Drei-Burgen-Arena",
+    "street": "Konrad-Adenauer-Straße 7",
+    "postalCode": "59348",
+    "city": "Lüdinghausen"
+  },
+  {
+    "id": "westenergie",
+    "name": "Westenergie Sporthalle",
+    "street": "An den Sportstätten 6",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "ludwig-wolker",
+    "name": "Sporthalle",
+    "street": "Ludwig-Wolker-Str. 35",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "45472-sph-schulzentrum-heimaterde-kleiststr-50",
+    "name": "SpH Schulzentrum Heimaterde",
+    "street": "Kleiststr. 50",
+    "postalCode": "45472",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "von-bock",
+    "name": "Otto-Pankok-Gymnasium",
+    "street": "von Bock Str. 81",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "45478-turnhalle-speldorf-saarnerstr-322-330",
+    "name": "Turnhalle Speldorf",
+    "street": "Saarnerstr. 322-330",
+    "postalCode": "45478",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "48145-sph-ost-manfred-v-richthofen-str-60",
+    "name": "SpH Ost",
+    "street": "Manfred-v.-Richthofen-Str. 60",
+    "postalCode": "48145",
+    "city": "Münster-Ost"
+  },
+  {
+    "id": "47506-halle-h-tersteegenstr",
+    "name": "Halle H",
+    "street": "Tersteegenstr.",
+    "postalCode": "47506",
+    "city": "Neukirchen-Vluyn"
+  },
+  {
+    "id": "46049-sph-west-duisburger-str-241",
+    "name": "SpH West",
+    "street": "Duisburger Str. 241",
+    "postalCode": "46049",
+    "city": "Oberhausen-Buschhausen"
+  },
+  {
+    "id": "46119-th-friesenhuegel-kapellenstr-84",
+    "name": "TH Friesenhügel",
+    "street": "Kapellenstr. 84",
+    "postalCode": "46119",
+    "city": "Oberhausen-Osterfeld"
+  },
+  {
+    "id": "46147-sportzentrum-nord-oranienstr-148",
+    "name": "Sportzentrum Nord",
+    "street": "Oranienstr. 148",
+    "postalCode": "46147",
+    "city": "Oberhausen-Schmachtendorf"
+  },
+  {
+    "id": "45661-sporthalle-sauerbruchstr-10",
+    "name": "Sporthalle",
+    "street": "Sauerbruchstr. 10",
+    "postalCode": "45661",
+    "city": "Recklinghausen"
+  },
+  {
+    "id": "46485-rundsporthalle-an-de-tent-11",
+    "name": "Rundsporthalle",
+    "street": "An de Tent 11",
+    "postalCode": "46485",
+    "city": "Wesel"
+  },
+  {
+    "id": "51688-voss-arena-am-muehlenberg-1",
+    "name": "Voss-Arena",
+    "street": "Am Mühlenberg 1",
+    "postalCode": "51688",
+    "city": "Wipperfürth"
+  }
+]

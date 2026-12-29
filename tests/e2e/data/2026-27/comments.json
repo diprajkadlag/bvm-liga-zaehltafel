@@ -1,0 +1,31 @@
+{
+  "matchUrl": "https://dbv.turnier.de/sport/teammatch.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&match=",
+  "comments": {
+    "2026-27-bvm-7-m3802": [
+      {
+        "text": "Ergebnis bestätigt.\nVielen Dank für den fairen Abend!",
+        "author": "Erika Musterfrau",
+        "postedAt": "2026-12-20T09:15:00+01:00"
+      },
+      {
+        "text": "Bitte den Eingang am Parkplatz nehmen: https://www.beispiel-verein.example/halle/anfahrt-und-parkplaetze-an-der-sporthalle-friesenhuegel",
+        "author": "Max Mustermann",
+        "postedAt": "2026-12-17T18:40:00+01:00"
+      }
+    ],
+    "2026-27-bvm-7-m3833": [
+      {
+        "text": "Die Halle ist ab 17:15 Uhr offen.",
+        "author": "Max Mustermann",
+        "postedAt": "2026-12-27T20:05:00+01:00"
+      }
+    ],
+    "2026-27-bvm-m1-m7511": [
+      {
+        "text": "Die Mannschaft ist abgemeldet, das Spiel findet nicht statt.",
+        "author": "Erika Musterfrau",
+        "postedAt": "2026-09-01T12:00:00+02:00"
+      }
+    ]
+  }
+}
