@@ -61,7 +61,10 @@ export function ScheduleStandingsSidebar({
     const externalUrl = selectedStandings?.sourceUrl || selectedTeamMeta.externalUrl;
 
     return (
-      <aside aria-labelledby="sp-standings-head" className="court-section">
+      <aside
+        aria-labelledby="sp-standings-head"
+        className="court-section sp-side-sticky"
+      >
         <SectionHead
           id="sp-standings-head"
           title="Tabelle"
@@ -146,7 +149,10 @@ export function ScheduleStandingsSidebar({
   }
 
   return (
-    <aside aria-labelledby="sp-teams-head" className="court-section">
+    <aside
+      aria-labelledby="sp-teams-head"
+      className="court-section sp-side-sticky"
+    >
       <SectionHead
         id="sp-teams-head"
         title="Mannschaften"

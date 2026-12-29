@@ -76,13 +76,44 @@ export function Matchday({
 
   if (!lead) return null;
 
+  const liveCount = ties.filter((t) => t.status === 'live').length;
+  const openTodayCount = ties.filter((t) => t.status !== 'completed').length;
+  const finishedTodayCount = ties.length - openTodayCount;
+
+  const heading = isToday
+    ? liveCount > 0
+      ? 'Live-Spieltag'
+      : openTodayCount > 0
+        ? 'Heutiger Spieltag'
+        : 'Ergebnisse von heute'
+    : date.long;
+
+  const subtitle = isToday
+    ? liveCount > 0
+      ? [
+          `${liveCount} aktive ${liveCount === 1 ? 'Begegnung' : 'Begegnungen'} heute`,
+          openTodayCount > liveCount && `${openTodayCount - liveCount} weitere`,
+          finishedTodayCount > 0 && `${finishedTodayCount} beendet`,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : openTodayCount > 0
+        ? [
+            `${openTodayCount} ${openTodayCount === 1 ? 'Begegnung' : 'Begegnungen'} heute`,
+            finishedTodayCount > 0 && `${finishedTodayCount} beendet`,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : `${finishedTodayCount} ${finishedTodayCount === 1 ? 'Begegnung' : 'Begegnungen'} beendet`
+    : describeMatchday(views);
+
   return (
     <div className="court court--lined court-split">
       <div>
         <header className="page-head">
           <div>
-            <h1 className="t-h1">{date.long}</h1>
-            <p>{describeMatchday(views)}</p>
+            <h1 className="t-h1">{heading}</h1>
+            <p>{subtitle}</p>
           </div>
           {!isToday && (
             <LinkButton kind="line" to={todayLink} replace>

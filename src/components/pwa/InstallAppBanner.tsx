@@ -2,7 +2,6 @@ import { usePwaInstall } from '../../context/PwaInstallContext';
 import { Button, IconButton } from '../../design/Button';
 import { Dialog } from '../../design/Dialog';
 import { IconClose } from '../../design/icons';
-import '../../design/report.css';
 
 /** Offers installation quietly in one sentence: install or close. */
 export function InstallAppBanner() {
@@ -26,7 +25,7 @@ export function InstallAppBanner() {
       {showNotice && (
         <aside
           aria-label="App installieren"
-          className="install-note install-banner on-plate no-print"
+          className="install-note on-plate no-print"
         >
           <p className="install-banner__text">
             {canPromptInstall

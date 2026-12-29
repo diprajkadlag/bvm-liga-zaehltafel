@@ -15,13 +15,13 @@ export function DatenschutzPage() {
           className="report-text-btn legal-head__back"
         >
           <IconChevronDown className="rotate-90" />
-          Zurück zum Matchcenter
+          Zurück zu Live
         </Link>
         <h1 className="t-h1" lang="de">
           Datenschutzerklärung
         </h1>
         <p className="t-quiet">
-          Informationen zur Verarbeitung personenbezogener Daten gemäß DSGVO —
+          Informationen zur Verarbeitung personenbezogener Daten gemäß DSGVO –
           Vorlage
         </p>
       </header>
@@ -102,7 +102,7 @@ export function DatenschutzPage() {
                 Live-Synchronisation von Spielergebnissen, Gegner-Aufstellungen
                 und des öffentlichen Feedback-Boards über Infrastruktur der
                 Google Ireland Limited / Google LLC. Einträge im Bereich{' '}
-                <strong>Feedback &amp; More</strong> (Name, Kategorie,
+                <strong>Feedback</strong> (Name, Kategorie,
                 Nachricht) sind für alle Besucher sichtbar.
               </p>
             </section>

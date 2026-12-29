@@ -31,6 +31,7 @@ Die Regeln für Farben, Schrift und Aufbau stehen in [DESIGN.md](DESIGN.md).
 - Die Daten sind vom 28.12.2026. Sie ändern sich nicht.
 - Nachnamen sind gekürzt.
 - Alles, was jemand einträgt, bleibt nur im eigenen Browser. Andere sehen es nicht.
+- Der Spielplan beginnt beim nächsten Spieltag. Ein Knopf darüber zeigt die früheren Spiele.
 - Kapitän-Code zum Ausprobieren: `1234`
 
 ## Dieses Design auf die echte Seite bringen

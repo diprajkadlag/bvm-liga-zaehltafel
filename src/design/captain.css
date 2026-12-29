@@ -1,26 +1,9 @@
-@layer theme, base, components, utilities;
-
 /*
  * Design "Zähltafel": captain screens. Uses only tokens from tokens.css and
  * shared primitives from parts.css. No inline colours, no soft shadows.
  */
 
-@layer base {
-  body {
-    min-width: 280px;
-    overflow-wrap: break-word;
-  }
-}
-
 @layer components {
-  /* ---------- CaptainHints on the match page ------------------------------- */
-
-  .captain-hints {
-    display: grid;
-    gap: 12px;
-    padding: 0 var(--page) 20px;
-  }
-
   /* ---------- CaptainToolbar on the court floor ---------------------------- */
 
   .captain-bar {
@@ -691,12 +674,6 @@
   .set-rail__cards {
     display: inline-flex;
     gap: 5px;
-  }
-  .set-rail__set[data-blank] .number-card {
-    --c-hi: var(--rail);
-    --c-lo: var(--rail-low);
-    --c-edge: var(--rail-edge);
-    --c-fold: var(--rail-edge);
   }
 
   .set-rail__label {

@@ -24,11 +24,9 @@ export function LegalFooter() {
   const clubName = clubConfig?.clubName ?? brandConfig.clubName;
   const showInstall = !isInstalled && (canPromptInstall || isIosSafari);
 
-  // What a captain typed in is newer, but it does not come from the federation
+  // Entries of a captain do not come from turnier.de
   const stamp = useMemo(() => {
-    const official = ties.filter(
-      (tie) => tie.syncSource !== 'local' && tie.syncSource !== 'firebase',
-    );
+    const official = ties.filter((tie) => tie.syncSource === 'github-sync');
     const iso = getLatestSyncTimestamp([standings, official]);
     return iso ? formatGermanSyncStamp(iso) : null;
   }, [standings, ties]);
@@ -46,7 +44,7 @@ export function LegalFooter() {
           <p>
             {isArchivedSeason
               ? 'Diese Saison ist abgeschlossen.'
-              : 'Neue Ergebnisse kommen Sa 22:30, So 20:30 und Mo 07:00 Uhr.'}
+              : 'Abgleich: täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr.'}
           </p>
           <p>
             {adapterMode === 'firebase'
@@ -68,6 +66,12 @@ export function LegalFooter() {
           )}
           <Link className="t-link" to={withSeasonParam('/feedback')}>
             Feedback
+          </Link>
+          <Link
+            className="t-link"
+            to={withSeasonParam('/feedback?section=dokumentation')}
+          >
+            Anleitung
           </Link>
           <Link className="t-link" to={withSeasonParam('/impressum')}>
             Impressum

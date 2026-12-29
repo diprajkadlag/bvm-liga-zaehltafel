@@ -9,11 +9,12 @@ import { SectionHead } from '../../design/SectionHead';
 import { EmptyState } from '../../design/States';
 import { TieTag } from '../../design/StatusTag';
 import { getBoardTitle, getRecordText, type TieView } from '../../design/tieView';
+import { useMediaQuery } from '../../design/useMediaQuery';
 import { computeTeamRecord } from '../../domain/aggregation';
 import { evaluateDiscipline } from '../../domain/scoring';
-import { getBerlinDateKey } from '../../domain/timezone';
 import { isCurrentOrAhead } from '../../domain/tieStatus';
 import type { Team } from '../../types/domain';
+import { useTodayKey } from '../live/useTodayKey';
 import { StandingsBoard } from './StandingsBoard';
 
 const LAST_RESULTS = 3;
@@ -79,6 +80,8 @@ export function TeamOverview({
     isArchivedSeason,
     withSeasonParam,
   } = useLeagueData();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const todayKey = useTodayKey();
   const nameMode = clubConfig?.privacy.playerNameMode ?? 'full';
   const standings = standingsByTeamId.get(team.id);
   const matchLink = (view: TieView) => withSeasonParam(`/match/${view.tie.id}`);
@@ -92,7 +95,7 @@ export function TeamOverview({
       views.find((view) => isCurrentOrAhead(view.tie, nowMs)));
   const board = next ?? (isArchivedSeason ? played[0] : undefined);
   const results = played.filter((view) => view !== board).slice(0, LAST_RESULTS);
-  const isToday = board?.when.key === getBerlinDateKey(new Date(nowMs));
+  const isToday = board?.when.key === todayKey;
 
   const running =
     board?.state === 'live'
@@ -127,6 +130,25 @@ export function TeamOverview({
       </div>
     );
   }
+
+  const resultsSection = results.length > 0 && (
+    <section className="court-section" aria-labelledby="last-results">
+      <SectionHead
+        id="last-results"
+        title={isArchivedSeason ? 'Die Spiele davor' : 'Letzte Ergebnisse'}
+        action={
+          <LinkButton kind="line" to={getTabLink('spielplan')} replace>
+            Alle Spiele
+          </LinkButton>
+        }
+      />
+      <MatchList>
+        {results.map((view) => (
+          <MatchRow key={view.tie.id} view={view} context="team" to={matchLink(view)} />
+        ))}
+      </MatchList>
+    </section>
+  );
 
   return (
     <div className="court-split">
@@ -167,24 +189,7 @@ export function TeamOverview({
           </section>
         )}
 
-        {results.length > 0 && (
-          <section className="court-section" aria-labelledby="last-results">
-            <SectionHead
-              id="last-results"
-              title={isArchivedSeason ? 'Die Spiele davor' : 'Letzte Ergebnisse'}
-              action={
-                <LinkButton kind="line" to={getTabLink('spielplan')} replace>
-                  Alle Spiele
-                </LinkButton>
-              }
-            />
-            <MatchList>
-              {results.map((view) => (
-                <MatchRow key={view.tie.id} view={view} context="team" to={matchLink(view)} />
-              ))}
-            </MatchList>
-          </section>
-        )}
+        {!isDesktop && resultsSection}
       </div>
 
       <div className="court-side">
@@ -215,6 +220,8 @@ export function TeamOverview({
             <StandingsBoard standings={standings} team={team} compact />
           )}
         </section>
+
+        {isDesktop && resultsSection}
       </div>
 
       {lastWithNames && (

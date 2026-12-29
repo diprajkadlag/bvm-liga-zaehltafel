@@ -1,5 +1,9 @@
 import { countText, getDateParts, type DateParts } from '../../design/tieView';
-import { getBerlinDateKey, getBerlinMonthKey, formatGermanMonthYear } from '../../domain/timezone';
+import {
+  formatGermanMonthYear,
+  getBerlinDateKey,
+  getBerlinMonthKey,
+} from '../../domain/timezone';
 import type { CategoryFilter, Team, Tie } from '../../types/domain';
 import type { StatusFilter, VenueFilter } from './ScheduleFilters';
 
@@ -68,11 +72,35 @@ export function groupTiesByMonth(ties: Tie[]): ScheduleMonthGroup[] {
 }
 
 /**
- * Picks the day index that the Karten view opens on:
+ * Index of the first match on today's matchday or the next coming matchday.
+ * Returns 0 when all matches should show from the start (archive season,
+ * non-"all" status filter, or no coming match left).
+ */
+export function findNextSplitIndex(
+  ties: Tie[],
+  todayKey: string,
+  status: StatusFilter,
+  isArchivedSeason: boolean,
+): number {
+  if (isArchivedSeason || status !== 'all' || ties.length === 0) return 0;
+  const firstIdx = ties.findIndex(
+    (t) => t.status === 'live' || getBerlinDateKey(t.scheduledAt) >= todayKey,
+  );
+  if (firstIdx <= 0) return 0;
+  // Start at the beginning of that matchday so the day is never split in two
+  const startDay = getBerlinDateKey(ties[firstIdx]!.scheduledAt);
+  let start = firstIdx;
+  while (start > 0 && getBerlinDateKey(ties[start - 1]!.scheduledAt) === startDay) {
+    start -= 1;
+  }
+  return start;
+}
+
+/**
+ * Picks the day index that the HangRail highlights:
  * - explicit `?day=` if it exists in the current filtered days
- * - `completed` filter: newest completed day (index 0 in descending order)
- * - archive season: latest match day of the season
- * - active season: next match day from today on, else latest match day
+ * - `completed` filter or archive season: first day (index 0)
+ * - active season: next matchday from today on, else first day (index 0)
  */
 export function findAnchorDayIndex(
   days: ScheduleDayGroup[],
@@ -86,79 +114,9 @@ export function findAnchorDayIndex(
     const found = days.findIndex((d) => d.dateKey === wantedDayKey);
     if (found >= 0) return found;
   }
-  if (status === 'completed') return 0;
-  if (isArchivedSeason) {
-    // Open at the penultimate match day if the very last day has only 1 match
-    if (days.length >= 2 && (days[days.length - 1]?.ties.length ?? 0) <= 2) {
-      return days.length - 2;
-    }
-    return days.length - 1;
-  }
-  const nextIdx = days.findIndex(
-    (d) =>
-      d.hasLive ||
-      (d.dateKey >= todayKey &&
-        d.ties.some(
-          (t) =>
-            t.status === 'scheduled' ||
-            t.status === 'live' ||
-            t.status === 'postponed',
-        )),
-  );
-  if (nextIdx >= 0) return nextIdx;
-  const fromToday = days.findIndex((d) => d.dateKey >= todayKey);
-  if (fromToday >= 0) return fromToday;
-  return days.length - 1;
-}
-
-/** Picks the initial month index for Liste view (next match month or start). */
-export function findAnchorMonthIndex(
-  months: ScheduleMonthGroup[],
-  todayKey: string,
-  status: StatusFilter,
-  isArchivedSeason: boolean,
-): number {
-  if (months.length === 0) return 0;
-  if (status === 'completed') return 0;
-  if (isArchivedSeason) return Math.max(0, months.length - 2);
-  const nextIdx = months.findIndex((m) =>
-    m.ties.some(
-      (t) =>
-        t.status === 'live' ||
-        (getBerlinDateKey(t.scheduledAt) >= todayKey &&
-          (t.status === 'scheduled' || t.status === 'postponed')),
-    ),
-  );
-  if (nextIdx >= 0) return nextIdx;
-  const todayMonth = todayKey.slice(0, 7);
-  const fromToday = months.findIndex((m) => m.key >= todayMonth);
-  if (fromToday >= 0) return fromToday;
-  return Math.max(0, months.length - 2);
-}
-
-/**
- * Computes initial [start, end) slice of groups starting at anchorIndex so the
- * anchored match day/month is ALWAYS the very first section on screen.
- */
-export function computeInitialWindow<T extends { ties: Tie[] }>(
-  groups: T[],
-  anchorIdx: number,
-  maxGroups: number,
-  maxTies: number,
-): [number, number] {
-  if (groups.length === 0) return [0, 0];
-  const start = Math.max(0, Math.min(anchorIdx, groups.length - 1));
-  let end = start + 1;
-  let total = groups[start]?.ties.length ?? 0;
-
-  while (end < groups.length && end - start < maxGroups) {
-    const nextCount = groups[end]?.ties.length ?? 0;
-    if (total + nextCount > maxTies) break;
-    total += nextCount;
-    end += 1;
-  }
-
-  return [start, end];
+  if (status === 'completed' || isArchivedSeason) return 0;
+  const nextIdx = days.findIndex((d) => d.hasLive || d.dateKey >= todayKey);
+  return nextIdx >= 0 ? nextIdx : 0;
 }
 
 /** Formats street + city without duplicating a street that is already in the hall name. */
@@ -184,8 +142,6 @@ export function buildFilterSummary(options: {
   selectedStatus: StatusFilter;
   shownCount: number;
   hallCount: number;
-  seasonLabel: string;
-  isArchivedSeason: boolean;
 }): { text: string; activeCount: number } {
   const {
     viewMode,
@@ -195,8 +151,6 @@ export function buildFilterSummary(options: {
     selectedStatus,
     shownCount,
     hallCount,
-    seasonLabel,
-    isArchivedSeason,
   } = options;
 
   if (viewMode === 'hallen') {
@@ -210,12 +164,9 @@ export function buildFilterSummary(options: {
       activeCount += 1;
     }
     const hallWord = countText(hallCount, 'Halle', 'Hallen');
-    if (activeCount > 0) {
-      return { text: `${parts.join(', ')}, ${hallWord}`, activeCount };
-    }
     return {
-      text: `${isArchivedSeason ? 'Archiv ' : ''}${seasonLabel}, ${hallWord}`,
-      activeCount: 0,
+      text: activeCount > 0 ? `${parts.join(', ')}, ${hallWord}` : '',
+      activeCount,
     };
   }
 
@@ -252,63 +203,47 @@ export function buildFilterSummary(options: {
   }
 
   const count = countText(shownCount, 'Spiel', 'Spiele');
-  if (activeCount > 0) {
-    return { text: `${parts.join(', ')}, ${count}`, activeCount };
-  }
   return {
-    text: `${isArchivedSeason ? 'Archiv ' : ''}${seasonLabel}, ${count}`,
-    activeCount: 0,
+    text: activeCount > 0 ? `${parts.join(', ')}, ${count}` : '',
+    activeCount,
   };
 }
 
-/* ---------- Back-button position memory (sessionStorage) ------------------ */
+/* ---------- Earlier-matches open state per browser history visit ---------- */
 
-const SCROLL_STORAGE_KEY = 'bvm_zaehl_spielplan_pos_v1';
+const EARLIER_STORAGE_KEY = 'bvm_zaehl_sp_earlier_v1';
 
-export interface SavedScheduleState {
-  filterKey: string;
-  viewMode: ScheduleViewMode;
-  kartenWindow?: [number, number];
-  listeWindow?: [number, number];
-  scrollY: number;
-  tieId?: string;
-}
-
-export function saveSchedulePosition(state: SavedScheduleState): void {
+function readEarlierMap(): Record<string, boolean> {
   try {
-    sessionStorage.setItem(SCROLL_STORAGE_KEY, JSON.stringify(state));
+    return JSON.parse(
+      sessionStorage.getItem(EARLIER_STORAGE_KEY) ?? '{}',
+    ) as Record<string, boolean>;
   } catch {
-    // Ignore restricted storage contexts
+    return {};
   }
 }
 
-export function readSchedulePosition(
-  filterKey: string,
-  viewMode: ScheduleViewMode,
-): SavedScheduleState | null {
+export function readEarlierOpen(
+  historyKey: string,
+  viewMode: 'karten' | 'liste',
+  listKey: string,
+): boolean {
+  return Boolean(readEarlierMap()[`${historyKey}|${viewMode}|${listKey}`]);
+}
+
+export function writeEarlierOpen(
+  historyKey: string,
+  viewMode: 'karten' | 'liste',
+  listKey: string,
+  open: boolean,
+): void {
   try {
-    const raw = sessionStorage.getItem(SCROLL_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<SavedScheduleState>;
-    if (parsed.filterKey !== filterKey || parsed.viewMode !== viewMode) {
-      return null;
-    }
-    if (typeof parsed.scrollY !== 'number') return null;
-    return {
-      filterKey: parsed.filterKey,
-      viewMode: parsed.viewMode,
-      kartenWindow:
-        Array.isArray(parsed.kartenWindow) && parsed.kartenWindow.length === 2
-          ? [Number(parsed.kartenWindow[0]), Number(parsed.kartenWindow[1])]
-          : undefined,
-      listeWindow:
-        Array.isArray(parsed.listeWindow) && parsed.listeWindow.length === 2
-          ? [Number(parsed.listeWindow[0]), Number(parsed.listeWindow[1])]
-          : undefined,
-      scrollY: parsed.scrollY,
-      tieId: typeof parsed.tieId === 'string' ? parsed.tieId : undefined,
-    };
+    const map = readEarlierMap();
+    const key = `${historyKey}|${viewMode}|${listKey}`;
+    if (open) map[key] = true;
+    else delete map[key];
+    sessionStorage.setItem(EARLIER_STORAGE_KEY, JSON.stringify(map));
   } catch {
-    return null;
+    // Ignore restricted storage contexts
   }
 }

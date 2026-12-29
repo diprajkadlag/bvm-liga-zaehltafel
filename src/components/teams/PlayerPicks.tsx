@@ -12,18 +12,18 @@ const FIRST_VIEW = 8;
 export function PlayerPicks({
   title,
   players,
-  chosenIds,
+  chosenNames,
   onToggle,
 }: {
   title: string;
   players: RankedRosterEntry[];
-  chosenIds: ReadonlySet<string>;
+  chosenNames: ReadonlySet<string>;
   onToggle: (player: RankedRosterEntry) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
   const shown = showAll
     ? players
-    : players.filter((player, i) => i < FIRST_VIEW || chosenIds.has(player.id));
+    : players.filter((player, i) => i < FIRST_VIEW || chosenNames.has(player.name));
   const hidden = players.length - shown.length;
 
   if (players.length === 0) return null;
@@ -33,7 +33,7 @@ export function PlayerPicks({
       <h3 className="font-semibold">{title}</h3>
       <div className="pick-list">
         {shown.map((player) => {
-          const chosen = chosenIds.has(player.id);
+          const chosen = chosenNames.has(player.name);
           return (
             <button
               key={player.id}

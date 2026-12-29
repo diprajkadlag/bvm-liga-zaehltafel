@@ -3,28 +3,36 @@
  * Every colour, font size and line width comes from tokens.css and parts.css.
  */
 
-@layer base {
-  body {
-    min-width: 280px;
-    overflow-wrap: break-word;
-  }
-}
-
 @layer components {
   /* Loser digit on a score card is both faded and less bold than the winner */
   .sp-root .number-card[data-faded] .number-card__face {
     font-weight: 600;
   }
 
+  /* Compact day rail on phones so the first match starts high on screen */
+  @media (max-width: 1023px) {
+    .sp-root .hang-rail {
+      --hang: 4px;
+      padding-bottom: 3px;
+    }
+    .sp-root .hang-rail__card[aria-current] .number-card {
+      --w: 44px;
+    }
+    .sp-root .section-head {
+      min-height: 38px;
+      padding-block: 8px 6px;
+    }
+  }
+
   /* ---------- Page head for Spielplan ------------------------------------- */
 
   .sp-head {
     display: grid;
-    gap: 10px;
-    padding: 14px var(--page) 12px;
+    gap: 4px;
+    padding: 6px var(--page) 4px;
   }
   .hang-rail-box ~ .court .sp-head {
-    padding-top: 4px;
+    padding-top: 2px;
   }
 
   .sp-head__top {
@@ -234,12 +242,16 @@
     width: 1.125rem;
     height: 1.125rem;
   }
+  /* Small line button like "Als PDF", flush with the text edge */
   .sp-action--primary {
-    background: var(--mat-deep);
+    padding-inline: 11px;
+    box-shadow: inset 0 0 0 2px var(--line);
   }
   .sp-action--primary:hover {
-    background: var(--stock);
-    color: var(--ink);
+    background: var(--mat-deep);
+  }
+  .sp-action--primary:active {
+    box-shadow: inset 0 0 0 4px var(--line);
   }
 
   .sp-clear-btn {
@@ -269,10 +281,15 @@
     height: 1rem;
   }
 
-  /* Continuous court line across both columns below the desktop filter bar */
+  /* Sticky sidebar on desktop: stays visible while matches scroll */
   @media (min-width: 1024px) {
-    .sp-root .court .court-split > .court-side > .court-section:first-child {
-      border-top: var(--line-w) solid var(--line);
+    .sp-side-sticky {
+      position: sticky;
+      top: calc(var(--bar-h) + var(--line-w));
+      max-height: calc(100dvh - var(--bar-h) - var(--line-w));
+      padding-bottom: 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
   }
 
@@ -289,8 +306,8 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
-    padding: 8px var(--page);
+    min-height: 44px;
+    padding: 6px var(--page);
     color: var(--on-mat);
     font-size: var(--t-small);
     font-weight: 700;
@@ -470,8 +487,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px 4px;
-    margin-inline: -10px;
+    gap: 4px 6px;
   }
 
   .sp-card__notes {
@@ -490,16 +506,18 @@
     border-top: var(--line-w) solid var(--line);
   }
 
-  @media (max-width: 399px) {
+  @media (max-width: 419px) {
     .sp-card__actions {
-      gap: 2px 1px;
-      margin-inline: -6px;
+      gap: 4px 2px;
     }
     .sp-card__actions .sp-action {
       padding-inline: 5px;
       gap: 4px;
       font-size: var(--t-fine);
       font-stretch: 82%;
+    }
+    .sp-card__actions .sp-action--primary {
+      padding-inline: 8px;
     }
     .sp-card__actions .sp-action .icon {
       width: 0.9375rem;
@@ -521,31 +539,6 @@
   .sp-card[data-state='soon'] .sp-card__matchup::before,
   .sp-card[data-state='waiting'] .sp-card__matchup::before {
     display: none;
-  }
-
-  /* ---------- Comments (same look as MatchDetailPage) --------------------- */
-
-  .comments {
-    padding: 16px var(--page) 20px;
-  }
-  .comments__list {
-    display: grid;
-    gap: 20px;
-    max-width: 44rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .comments__author {
-    font-weight: 700;
-    font-stretch: 90%;
-    line-height: 1.3;
-  }
-  .comments__text {
-    margin-top: 5px;
-    line-height: 1.5;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
   }
 
   /* ---------- TieNoteBadge (shared component, Zähltafel look) ------------- */

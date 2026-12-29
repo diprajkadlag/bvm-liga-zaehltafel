@@ -45,6 +45,7 @@ function SortHead({
       <button
         type="button"
         title={title}
+        aria-pressed={active}
         className="slot-board__sort"
         data-active={active || undefined}
         onClick={() => onSort(sort)}

@@ -297,8 +297,6 @@ export function SchedulePage() {
         selectedStatus,
         shownCount: shownTies.length,
         hallCount: visibleHalls.length,
-        seasonLabel: currentSeason.label,
-        isArchivedSeason,
       }),
     [
       viewMode,
@@ -308,8 +306,6 @@ export function SchedulePage() {
       selectedStatus,
       shownTies.length,
       visibleHalls.length,
-      currentSeason.label,
-      isArchivedSeason,
     ],
   );
 
@@ -439,12 +435,9 @@ export function SchedulePage() {
             </div>
           </div>
 
-          <div
-            className="sp-head__summary"
-            data-filtered={summary.activeCount > 0 || undefined}
-          >
-            <p className="sp-head__summary-text t-quiet">{summary.text}</p>
-            {summary.activeCount > 0 && (
+          {summary.activeCount > 0 && (
+            <div className="sp-head__summary" data-filtered="">
+              <p className="sp-head__summary-text">{summary.text}</p>
               <button
                 type="button"
                 className="sp-clear-btn"
@@ -453,8 +446,8 @@ export function SchedulePage() {
                 <IconClose />
                 <span>Filter löschen</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="sp-head__tabs">
             <Tabs
@@ -533,6 +526,9 @@ export function SchedulePage() {
                     teamsById={teamsById}
                     venuesById={venuesById}
                     nowMs={nowMs}
+                    todayKey={todayKey}
+                    selectedStatus={selectedStatus}
+                    isArchivedSeason={isArchivedSeason}
                     myTeamId={myTeamId}
                     wantedDayKey={wantedDayKey}
                   />
@@ -548,6 +544,9 @@ export function SchedulePage() {
                     teamsById={teamsById}
                     venuesById={venuesById}
                     nowMs={nowMs}
+                    todayKey={todayKey}
+                    selectedStatus={selectedStatus}
+                    isArchivedSeason={isArchivedSeason}
                   />
                 ))}
             </div>

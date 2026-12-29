@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { IconFlag } from '../../design/icons';
@@ -18,6 +18,7 @@ interface TieListCardProps {
   team?: Team;
   venue?: Venue;
   nowMs: number;
+  rowRef?: Ref<HTMLLIElement>;
 }
 
 /**
@@ -30,6 +31,7 @@ export const TieListCard = memo(function TieListCard({
   team,
   venue,
   nowMs,
+  rowRef,
 }: TieListCardProps) {
   const { myTeamId, withSeasonParam } = useLeagueData();
   const view = useMemo(() => getTieView(tie, team, nowMs), [tie, team, nowMs]);
@@ -78,7 +80,7 @@ export const TieListCard = memo(function TieListCard({
   );
 
   return (
-    <li className="match-row" data-state={state} data-tie-id={tie.id}>
+    <li ref={rowRef} className="match-row" data-state={state} data-tie-id={tie.id}>
       <Link
         to={withSeasonParam(`/match/${tie.id}`)}
         className="match-row__link"

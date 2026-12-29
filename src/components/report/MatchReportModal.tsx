@@ -24,7 +24,7 @@ import {
   type SignatureSlot,
 } from '../../domain/matchReport';
 import { formatGermanTimestamp } from '../../domain/timezone';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useDialogA11y } from '../../design/useDialogA11y';
 import { createReportFile } from '../../services/report/createReportFile';
 import {
   loadReport,

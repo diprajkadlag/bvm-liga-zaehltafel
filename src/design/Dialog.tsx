@@ -1,7 +1,7 @@
 import { useId, useRef, type ReactNode } from 'react';
-import { useDialogA11y } from '../hooks/useDialogA11y';
 import { IconButton } from './Button';
 import { IconClose } from './icons';
+import { useDialogA11y } from './useDialogA11y';
 
 /**
  * A sheet of card stock in front of the dark hall. On a phone it stands at the

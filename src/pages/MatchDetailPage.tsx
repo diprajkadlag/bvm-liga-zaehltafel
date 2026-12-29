@@ -5,6 +5,7 @@ import { CourtScorerDrawer } from '../components/captain/CourtScorerDrawer';
 import { LineupWizardModal } from '../components/captain/LineupWizardModal';
 import { OpponentLineupShareModal } from '../components/captain/OpponentLineupShareModal';
 import { DataErrorCard } from '../components/layout/DataErrorCard';
+import { useTodayKey } from '../components/live/useTodayKey';
 import { CaptainHints } from '../components/match/CaptainHints';
 import { GameList } from '../components/match/GameList';
 import {
@@ -39,7 +40,6 @@ import { SectionHead } from '../design/SectionHead';
 import { LoadingState } from '../design/States';
 import { StatusTag } from '../design/StatusTag';
 import { getHallName, getTieView } from '../design/tieView';
-import { getBerlinDateKey } from '../domain/timezone';
 import type { DisciplineCode } from '../types/domain';
 
 /** Page of one match. `?guestLineup=…` opens it for the guest team. */
@@ -100,6 +100,7 @@ function MatchPage({ tieId }: { tieId: string }) {
   const { comments } = useOfficialComments();
   const officialUrl = useOfficialMatchUrl(tieId);
   const match = useMatch(tieId, guestToken);
+  const todayKey = useTodayKey();
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [scoredCode, setScoredCode] = useState<DisciplineCode | null>(null);
 
@@ -112,7 +113,7 @@ function MatchPage({ tieId }: { tieId: string }) {
   const running = state === 'live' ? games.filter((g) => g.state === 'live') : [];
   const others = games.filter((g) => !running.includes(g));
   const isPlanned = state === 'soon' || state === 'postponed' || state === 'waiting';
-  const isToday = when.key === getBerlinDateKey(new Date(match.nowMs));
+  const isToday = when.key === todayKey;
   const showGames =
     canEdit || (state !== 'cancelled' && games.some(hasContent));
   const hasGamesSection =

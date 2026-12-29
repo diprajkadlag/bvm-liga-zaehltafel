@@ -6,11 +6,13 @@ import {
   DISCIPLINE_ORDER,
   type RankedRosterEntry,
   type StandardDisciplineCode,
+  type TeamRoster,
 } from '../../types/domain';
-import type {
-  HdComparison,
-  LineupAssignment,
-  LineupValidationResult,
+import {
+  teamCodeOf,
+  type HdComparison,
+  type LineupAssignment,
+  type LineupValidationResult,
 } from '../../utils/lineupRules';
 
 const MAX_GAMES = 2;
@@ -33,10 +35,13 @@ function HdRule({ hd, onSwap }: { hd: HdComparison; onSwap: () => void }) {
       text = `1. HD hat die Summe ${hd.hd1Sum}, 2. HD hat ${hd.hd2Sum}. Die Reihenfolge stimmt.`;
       break;
     case 'equal':
-      text = `Beide Paare haben die Summe ${hd.hd1Sum}. Die Reihenfolge ist frei.`;
+      text = `Gleiche Platzziffernsumme (${hd.hd1Sum}): Der bestplatzierte Herr spielt im 1. HD. Die Reihenfolge stimmt.`;
       break;
     case 'swapped_error':
-      text = `1. HD hat die Summe ${hd.hd1Sum}, 2. HD hat ${hd.hd2Sum}. Die Paare müssen tauschen.`;
+      text =
+        hd.hd1Sum === hd.hd2Sum
+          ? `Gleiche Platzziffernsumme (${hd.hd1Sum}): Der bestplatzierte Herr muss im 1. HD spielen — muss getauscht werden!`
+          : `2. HD (${hd.hd2Sum}) hat eine niedrigere Platzziffernsumme als 1. HD (${hd.hd1Sum}) — muss getauscht werden!`;
       break;
   }
   return (
@@ -59,17 +64,17 @@ function HdRule({ hd, onSwap }: { hd: HdComparison; onSwap: () => void }) {
 export function LineupSlots({
   assignment,
   validation,
+  roster,
   men,
   women,
-  teamNumber,
   onChange,
   onSwapHd,
 }: {
   assignment: LineupAssignment;
   validation: LineupValidationResult;
+  roster: TeamRoster;
   men: RankedRosterEntry[];
   women: RankedRosterEntry[];
-  teamNumber: number;
   onChange: (code: StandardDisciplineCode, slot: number, playerId: string) => void;
   onSwapHd: () => void;
 }) {
@@ -80,11 +85,12 @@ export function LineupSlots({
 
   const describe = (player: RankedRosterEntry) => {
     const games = validation.usageCounts.get(player.id) ?? 0;
+    const isOwn = roster.men.includes(player) || roster.women.includes(player);
     return [
       `${player.name} (${player.rangCode})`,
       games > 0 && `${games} von ${MAX_GAMES} Spielen`,
       !player.aktiv && 'nicht aktiv',
-      player.teamNumber > teamNumber && `aus Mannschaft ${player.teamNumber}`,
+      !isOwn && `Team ${teamCodeOf(player)}`,
     ]
       .filter(Boolean)
       .join(', ');

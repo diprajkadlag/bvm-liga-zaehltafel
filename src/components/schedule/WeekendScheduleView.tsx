@@ -269,7 +269,7 @@ export function WeekendScheduleView({
       </div>
 
       <aside className="court-side" aria-labelledby="sp-we-halls">
-        <section className="court-section">
+        <section className="court-section sp-side-sticky">
           <SectionHead
             id="sp-we-halls"
             title="Hallen am Wochenende"

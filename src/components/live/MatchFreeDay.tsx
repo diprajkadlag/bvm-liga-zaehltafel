@@ -161,7 +161,14 @@ export function MatchFreeDay({ nowMs }: { nowMs: number }) {
           )}
         </section>
         <div className="court-section court-pad flex flex-wrap gap-3 py-5">
-          <LinkButton kind="line" to={withSeasonParam('/spielplan?status=completed')}>
+          <LinkButton
+            kind="line"
+            to={withSeasonParam(
+              team
+                ? `/spielplan?team=${team.id}&status=completed`
+                : '/spielplan?cat=all&team=all&status=completed',
+            )}
+          >
             Alle Ergebnisse
           </LinkButton>
           <LinkButton kind="line" to={withSeasonParam('/spielplan')}>

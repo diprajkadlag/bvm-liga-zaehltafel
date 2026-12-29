@@ -477,7 +477,9 @@ export function FeedbackPage({ visit }: FeedbackPageProps = {}) {
               </div>
             </form>
           </section>
+        </div>
 
+        <div className="court-side">
           <section
             className="court-section"
             aria-labelledby="feedback-list-title"
@@ -635,11 +637,9 @@ export function FeedbackPage({ visit }: FeedbackPageProps = {}) {
             )}
           </section>
         </div>
-
-        <div className="court-side">
-          <QuickHelpSection />
-        </div>
       </div>
+
+      <QuickHelpSection />
     </div>
   );
 }

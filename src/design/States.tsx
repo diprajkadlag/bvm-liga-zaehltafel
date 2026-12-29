@@ -59,13 +59,13 @@ export function EmptyState({
 
 /** Something failed. The text says what happened, the button tries again. */
 export function ErrorState({
-  title = 'Die Spieldaten sind nicht da',
-  message,
+  title = 'Spieldaten konnten nicht geladen werden',
+  detail,
   onRetry,
   wholePage = false,
 }: {
   title?: ReactNode;
-  message?: ReactNode;
+  detail?: ReactNode;
   onRetry?: () => void;
   /** Nothing else is on the page: the title becomes its main heading */
   wholePage?: boolean;
@@ -81,10 +81,12 @@ export function ErrorState({
         </>
       }
       title={title}
-      action={onRetry && <Button onClick={onRetry}>Neu laden</Button>}
+      action={onRetry && <Button onClick={onRetry}>Erneut versuchen</Button>}
     >
-      <p>Prüfe die Internetverbindung und lade die Daten neu.</p>
-      {message && <p className="t-small mt-1">{message}</p>}
+      <p>
+        {detail ??
+          'Meistens hilft ein neuer Versuch. Bleibt die Meldung, schreib uns bitte über „Feedback & More“.'}
+      </p>
     </StateFrame>
   );
 }

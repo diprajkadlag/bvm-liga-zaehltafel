@@ -16,6 +16,7 @@ import { IconFlag } from '../design/icons';
 import { Notice } from '../design/Notice';
 import { LoadingState } from '../design/States';
 import { getTieView } from '../design/tieView';
+import { useMediaQuery } from '../design/useMediaQuery';
 import { useNow } from '../design/useNow';
 import {
   sortTeamsCanonical,
@@ -27,16 +28,16 @@ const LineupPlanner = lazy(() =>
   import('../components/teams/LineupPlanner').then((m) => ({ default: m.LineupPlanner })),
 );
 
-const TABS = [
-  { value: 'overview', label: 'Übersicht' },
-  { value: 'spielplan', label: 'Spiele' },
-  { value: 'tabelle', label: 'Tabelle' },
-  { value: 'bilanzen', label: 'Bilanzen' },
-  { value: 'meldeliste', label: 'Kader' },
-  { value: 'planer', label: 'Planer' },
+const TAB_IDS = [
+  'overview',
+  'spielplan',
+  'tabelle',
+  'bilanzen',
+  'meldeliste',
+  'planer',
 ] as const;
 
-type TabId = (typeof TABS)[number]['value'];
+type TabId = (typeof TAB_IDS)[number];
 
 const CATEGORIES: readonly { value: CategoryFilter; label: string }[] = [
   { value: 'all', label: 'Alle' },
@@ -45,7 +46,7 @@ const CATEGORIES: readonly { value: CategoryFilter; label: string }[] = [
 ];
 
 const isTab = (value: string | null): value is TabId =>
-  TABS.some((tab) => tab.value === value);
+  (TAB_IDS as readonly string[]).includes(value ?? '');
 
 /**
  * Start page. Without a choice it shows all teams, afterwards the own team.
@@ -70,6 +71,22 @@ export function TeamsPage() {
   const { isUnlocked, openPinModal } = useCaptainAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const nowMs = useNow();
+  const showFullMeldelisteTab = useMediaQuery('(min-width: 430px)');
+  const tabs = useMemo(
+    () =>
+      [
+        { value: 'overview', label: 'Übersicht' },
+        { value: 'spielplan', label: 'Spiele' },
+        { value: 'tabelle', label: 'Tabelle' },
+        { value: 'bilanzen', label: 'Bilanzen' },
+        {
+          value: 'meldeliste',
+          label: showFullMeldelisteTab ? 'Meldeliste' : 'Kader',
+        },
+        { value: 'planer', label: 'Planer' },
+      ] as const,
+    [showFullMeldelisteTab],
+  );
 
   const nameMode = clubConfig?.privacy.playerNameMode ?? 'full';
   const hasYouth = clubConfig?.enableYouthCategory ?? false;
@@ -224,16 +241,17 @@ export function TeamsPage() {
         // Mini teams play six games without the rules that the planner checks
         return team.scoringFormat === 'nrw-6-21' ? (
           <div className="court-section court-pad grid justify-items-start gap-5 py-5">
-            <Notice title="Eine Mini-Mannschaft braucht keinen Plan" className="max-w-2xl">
+            <Notice title="Kein Planer für Mini-Mannschaften" className="max-w-2xl">
               <p>
-                {team.shortName} spielt sechs Spiele: 1. und 2. Doppel, dann 1. bis 4.
-                Einzel. Jungen und Mädchen spielen gemischt. Die Regeln für HD und HE
-                gelten hier nicht.
+                Mini-Mannschaften spielen 6 geschlechtsneutrale Disziplinen (
+                <strong>1. D, 2. D, 1. E, 2. E, 3. E, 4. E</strong>). Dafür gibt
+                es hier keinen Planer. Nutze die Meldeliste oder trage die
+                Aufstellung direkt in der Begegnung ein.
               </p>
             </Notice>
             <div className="flex flex-wrap gap-3">
               <LinkButton to={getTabLink('meldeliste')} replace>
-                Zum Kader
+                Zur Meldeliste
               </LinkButton>
               <LinkButton kind="line" to={getTabLink('spielplan')} replace>
                 Zu den Spielen
@@ -243,7 +261,6 @@ export function TeamsPage() {
         ) : (
           <Suspense fallback={<div className="min-h-dvh" />}>
             <LineupPlanner
-              key={team.id}
               team={team}
               roster={rostersByTeamId.get(team.id)}
               allTeams={allTeams}
@@ -294,7 +311,7 @@ export function TeamsPage() {
           </Button>
           <Tabs
             label={`Ansichten von ${team.shortName}`}
-            options={TABS}
+            options={tabs}
             value={tab}
             onChange={openTab}
             fit

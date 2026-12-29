@@ -143,7 +143,7 @@ export function StandingsBoard({
                 )}
                 <tr data-bvm={row.isBvm || undefined}>
                   <td className="slot-board__place">{row.rank}</td>
-                  <th scope="row" className="slot-board__name">
+                  <th scope="row" className="slot-board__name" lang="de">
                     <span className="flex items-center gap-2.5">
                       <TeamClubCrest teamName={row.teamName} size="xs" />
                       <span className="min-w-0">{row.teamName}</span>

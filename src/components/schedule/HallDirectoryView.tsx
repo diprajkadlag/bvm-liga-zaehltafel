@@ -4,6 +4,7 @@ import { useLeagueData } from '../../context/LeagueDataContext';
 import { Button, ExternalButton } from '../../design/Button';
 import { Field } from '../../design/Field';
 import { IconCheck, IconCopy, IconPin } from '../../design/icons';
+import { SectionHead } from '../../design/SectionHead';
 import { EmptyState } from '../../design/States';
 import { StatusTag } from '../../design/StatusTag';
 import { countText, getDateParts, getHallName } from '../../design/tieView';
@@ -82,6 +83,16 @@ export function HallDirectoryView({
     return map;
   }, [ties, isArchivedSeason, nowMs]);
 
+  const { activeHalls, otherHalls } = useMemo(() => {
+    const active: Hall[] = [];
+    const other: Hall[] = [];
+    for (const hall of sortedHalls) {
+      if ((tiesByHallId.get(hall.id)?.length ?? 0) > 0) active.push(hall);
+      else other.push(hall);
+    }
+    return { activeHalls: active, otherHalls: other };
+  }, [sortedHalls, tiesByHallId]);
+
   const handleCopyAddress = async (hall: Hall) => {
     const text = [
       getHallName(hall),
@@ -106,6 +117,123 @@ export function HallDirectoryView({
     });
   };
 
+  const renderHallCard = (hall: Hall) => {
+    const hallTies = tiesByHallId.get(hall.id) ?? [];
+    const isCopied = copiedId === hall.id;
+    const isExpanded = expandedHallIds.has(hall.id);
+    const shownHallTies = isExpanded
+      ? hallTies
+      : hallTies.slice(0, INITIAL_HALL_MATCHES);
+    const details = [
+      hall.clubAffiliation,
+      hall.courtCount !== undefined ? `${hall.courtCount} Felder` : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
+
+    return (
+      <article key={hall.id} className="sp-hall">
+        <div className="sp-hall__head">
+          <h3 className="t-h3">{getHallName(hall)}</h3>
+          <div className="sp-hall__tags">
+            {hall.isHomeHall && <StatusTag kind="win">Heimhalle</StatusTag>}
+            {hallTies.length > 0 && (
+              <span className="t-small t-quiet t-num">
+                {countText(hallTies.length, 'Spiel', 'Spiele')}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <p>
+            {hall.street ? `${hall.street}, ` : ''}
+            {hall.postalCode} {hall.city}
+          </p>
+          {details && <p className="t-small t-quiet">{details}</p>}
+          {hall.notes && <p className="t-small t-quiet mt-1">{hall.notes}</p>}
+        </div>
+
+        <div className="sp-hall__actions">
+          <ExternalButton
+            href={buildGoogleMapsUrl(hall)}
+            kind="card"
+            icon={<IconPin />}
+          >
+            Route
+          </ExternalButton>
+          <Button
+            kind="line"
+            icon={isCopied ? <IconCheck /> : <IconCopy />}
+            onClick={() => void handleCopyAddress(hall)}
+          >
+            {isCopied ? 'Kopiert' : 'Adresse kopieren'}
+          </Button>
+        </div>
+
+        {hallTies.length > 0 && (
+          <div>
+            <p className="t-small t-quiet font-semibold">
+              {isArchivedSeason
+                ? 'Spiele in dieser Saison'
+                : 'Nächste Spiele in dieser Halle'}
+            </p>
+            <ul className="sp-hall__matches">
+              {shownHallTies.map((tie) => {
+                const team = teamsById.get(tie.teamId);
+                const when = getDateParts(tie.scheduledAt);
+                const summary = summarizeTie(tie);
+                const hasScore =
+                  tie.status === 'live' ||
+                  summary.decidedDisciplines > 0 ||
+                  summary.bvmOutcome !== 'pending';
+                const isNoResult =
+                  !hasScore &&
+                  (tie.status === 'completed' || isAwaitingResult(tie, nowMs));
+                const rightText = hasScore
+                  ? `${when.short}, ${summary.homeMatches}:${summary.awayMatches}`
+                  : isNoResult
+                    ? `${when.short}, – : –`
+                    : tie.status === 'postponed'
+                      ? `${when.short}, Verlegt`
+                      : tie.status === 'cancelled'
+                        ? `${when.short}, Abgesagt`
+                        : `${when.short}, ${when.time} Uhr`;
+                return (
+                  <li key={tie.id}>
+                    <Link
+                      to={withSeasonParam(`/match/${tie.id}`)}
+                      className="sp-hall__match-link"
+                    >
+                      <span className="sp-team-wrap min-w-0" lang="de">
+                        <strong>{team?.shortName ?? tie.teamId}</strong> gegen{' '}
+                        {tie.opponentName}
+                      </span>
+                      <span className="sp-hall__match-date t-num shrink-0">
+                        {rightText}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {hallTies.length > INITIAL_HALL_MATCHES && (
+              <button
+                type="button"
+                className="sp-action mt-1"
+                onClick={() => toggleExpanded(hall.id)}
+              >
+                {isExpanded
+                  ? 'Weniger Spiele zeigen'
+                  : `Alle ${countText(hallTies.length, 'Spiel', 'Spiele')} zeigen`}
+              </button>
+            )}
+          </div>
+        )}
+      </article>
+    );
+  };
+
   return (
     <div>
       <div className="sp-halls-search">
@@ -128,126 +256,30 @@ export function HallDirectoryView({
           </EmptyState>
         </div>
       ) : (
-        <div className="sp-halls-grid">
-          {sortedHalls.map((hall) => {
-            const hallTies = tiesByHallId.get(hall.id) ?? [];
-            const isCopied = copiedId === hall.id;
-            const isExpanded = expandedHallIds.has(hall.id);
-            const shownHallTies = isExpanded
-              ? hallTies
-              : hallTies.slice(0, INITIAL_HALL_MATCHES);
-            const details = [
-              hall.clubAffiliation,
-              hall.courtCount !== undefined ? `${hall.courtCount} Felder` : '',
-            ]
-              .filter(Boolean)
-              .join(', ');
+        <>
+          {activeHalls.length > 0 && (
+            <div className="sp-halls-grid">
+              {activeHalls.map(renderHallCard)}
+            </div>
+          )}
 
-            return (
-              <article key={hall.id} className="sp-hall">
-                <div className="sp-hall__head">
-                  <h2 className="t-h3">{getHallName(hall)}</h2>
-                  <div className="sp-hall__tags">
-                    {hall.isHomeHall && (
-                      <StatusTag kind="win">Heimhalle</StatusTag>
-                    )}
-                    <span className="t-small t-quiet t-num">
-                      {countText(hallTies.length, 'Spiel', 'Spiele')}
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <p>
-                    {hall.street ? `${hall.street}, ` : ''}
-                    {hall.postalCode} {hall.city}
-                  </p>
-                  {details && <p className="t-small t-quiet">{details}</p>}
-                  {hall.notes && (
-                    <p className="t-small t-quiet mt-1">{hall.notes}</p>
-                  )}
-                </div>
-
-                <div className="sp-hall__actions">
-                  <ExternalButton
-                    href={buildGoogleMapsUrl(hall)}
-                    kind="card"
-                    icon={<IconPin />}
-                  >
-                    Route
-                  </ExternalButton>
-                  <Button
-                    kind="line"
-                    icon={isCopied ? <IconCheck /> : <IconCopy />}
-                    onClick={() => void handleCopyAddress(hall)}
-                  >
-                    {isCopied ? 'Kopiert' : 'Adresse kopieren'}
-                  </Button>
-                </div>
-
-                {hallTies.length > 0 && (
-                  <div>
-                    <p className="t-small t-quiet font-semibold">
-                      {isArchivedSeason
-                        ? 'Spiele in dieser Saison'
-                        : 'Nächste Spiele in dieser Halle'}
-                    </p>
-                    <ul className="sp-hall__matches">
-                      {shownHallTies.map((tie) => {
-                        const team = teamsById.get(tie.teamId);
-                        const when = getDateParts(tie.scheduledAt);
-                        const summary = summarizeTie(tie);
-                        const hasScore =
-                          tie.status === 'live' ||
-                          summary.decidedDisciplines > 0 ||
-                          summary.bvmOutcome !== 'pending';
-                        const isNoResult =
-                          !hasScore &&
-                          (tie.status === 'completed' || isAwaitingResult(tie, nowMs));
-                        const rightText = hasScore
-                          ? `${when.short}, ${summary.homeMatches}:${summary.awayMatches}`
-                          : isNoResult
-                            ? `${when.short}, – : –`
-                            : tie.status === 'postponed'
-                              ? `${when.short}, Verlegt`
-                              : tie.status === 'cancelled'
-                                ? `${when.short}, Abgesagt`
-                                : `${when.short}, ${when.time} Uhr`;
-                        return (
-                          <li key={tie.id}>
-                            <Link
-                              to={withSeasonParam(`/match/${tie.id}`)}
-                              className="sp-hall__match-link"
-                            >
-                              <span className="sp-team-wrap min-w-0" lang="de">
-                                <strong>{team?.shortName ?? tie.teamId}</strong>{' '}
-                                gegen {tie.opponentName}
-                              </span>
-                              <span className="sp-hall__match-date t-num shrink-0">
-                                {rightText}
-                              </span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {hallTies.length > INITIAL_HALL_MATCHES && (
-                      <button
-                        type="button"
-                        className="sp-action mt-1"
-                        onClick={() => toggleExpanded(hall.id)}
-                      >
-                        {isExpanded
-                          ? 'Weniger Spiele zeigen'
-                          : `Alle ${countText(hallTies.length, 'Spiel', 'Spiele')} zeigen`}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
+          {otherHalls.length > 0 && (
+            <section className="court-section" aria-labelledby="sp-other-halls">
+              <SectionHead
+                id="sp-other-halls"
+                title="Weitere Hallen"
+                action={
+                  <span className="t-quiet t-num">
+                    {countText(otherHalls.length, 'Halle', 'Hallen')}
+                  </span>
+                }
+              />
+              <div className="sp-halls-grid">
+                {otherHalls.map(renderHallCard)}
+              </div>
+            </section>
+          )}
+        </>
       )}
     </div>
   );

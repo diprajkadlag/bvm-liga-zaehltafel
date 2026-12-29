@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import '../../design/captain.css';
 import { IconButton } from '../../design/Button';
 import { IconClose } from '../../design/icons';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useDialogA11y } from '../../design/useDialogA11y';
 import { usePageStandsStill, useVisibleArea } from './useStage';
 
 interface StageProps {

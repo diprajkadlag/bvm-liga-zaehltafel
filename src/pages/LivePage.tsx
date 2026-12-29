@@ -5,11 +5,11 @@ import { DayRail } from '../components/live/DayRail';
 import { Matchday } from '../components/live/Matchday';
 import { MatchFreeDay } from '../components/live/MatchFreeDay';
 import { SeasonReview } from '../components/live/SeasonReview';
+import { useTodayKey } from '../components/live/useTodayKey';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { LoadingState } from '../design/States';
 import { useNow } from '../design/useNow';
 import { buildLiveDateStrip, filterTiesForDate } from '../domain/liveDateStrip';
-import { getBerlinDateKey } from '../domain/timezone';
 
 /**
  * What happens in the halls on one day. `?date=2026-12-19` opens another day.
@@ -28,7 +28,7 @@ export function LivePage() {
   } = useLeagueData();
   const [searchParams] = useSearchParams();
   const nowMs = useNow();
-  const todayKey = getBerlinDateKey(new Date(nowMs));
+  const todayKey = useTodayKey();
 
   const days = useMemo(
     () => buildLiveDateStrip(ties, todayKey, myTeamId),

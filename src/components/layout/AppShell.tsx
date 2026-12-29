@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Link, useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useCaptainAuth } from '../../context/CaptainAuthContext';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -20,8 +20,19 @@ import { InstallAppBanner } from '../pwa/InstallAppBanner';
 import { LegalFooter } from './LegalFooter';
 import { SeasonSwitcher } from './SeasonSwitcher';
 import { SyncStatus } from './SyncStatus';
+import { useIsPageSlow, usePageChange } from './usePageChange';
 
 type PageId = 'teams' | 'live' | 'spielplan' | 'feedback';
+
+/** Name of each page for the window title and for the screen reader */
+const PAGE_NAMES: Record<string, string> = {
+  live: 'Live',
+  spielplan: 'Spielplan',
+  match: 'Spielbericht',
+  feedback: 'Feedback',
+  impressum: 'Impressum',
+  datenschutz: 'Datenschutz',
+};
 
 const PAGES = [
   { id: 'teams', to: '/teams', label: 'Teams', Icon: IconTeams },
@@ -56,19 +67,6 @@ function useFloor(isArchivedSeason: boolean, theme: string) {
   }, [isArchivedSeason, theme]);
 }
 
-/** Another page or another team begins at its top. "Back" keeps the old place. */
-function useStartAtTop() {
-  const { pathname, search } = useLocation();
-  const navigationType = useNavigationType();
-  const page = `${pathname} ${new URLSearchParams(search).get('team') ?? ''}`;
-  const lastPage = useRef(page);
-  useLayoutEffect(() => {
-    if (lastPage.current === page) return;
-    lastPage.current = page;
-    if (navigationType !== 'POP') window.scrollTo(0, 0);
-  }, [page, navigationType]);
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const {
@@ -85,8 +83,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null);
   const activePage = getActivePage(pathname);
 
+  const [, section = '', tieId = ''] = pathname.split('/');
+  const openedTie =
+    section === 'match' ? ties.find((t) => t.id === tieId) : undefined;
+  const pageName = openedTie
+    ? `${openedTie.homeTeamName} – ${openedTie.awayTeamName}`
+    : (PAGE_NAMES[section] ?? 'Mannschaften');
+
   useFloor(isArchivedSeason, theme);
-  useStartAtTop();
+  usePageChange(mainRef, pageName);
+  const isPageSlow = useIsPageSlow();
 
   const liveCount = useMemo(
     () => ties.filter((tie) => tie.status === 'live').length,
@@ -190,7 +196,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       {isUnlocked && (
         <div className="strip no-print" data-kind="captain">
           <div className="court strip__inner">
-            <span>Kapitän-Modus: Spiel öffnen und zählen.</span>
+            <span role="status">
+              {syncStatus === 'offline_queued' && pendingCount > 0
+                ? `Kein Internet: ${
+                    pendingCount === 1
+                      ? '1 Eintrag wartet hier und wird'
+                      : `${pendingCount} Einträge warten hier und werden`
+                  } später gesendet.`
+                : 'Kapitän-Modus: Spiel öffnen und zählen.'}
+            </span>
             <button
               type="button"
               className="t-link min-h-11 shrink-0 px-1 font-bold"
@@ -202,7 +216,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main ref={mainRef} tabIndex={-1} className="app__main">
+      {isPageSlow && (
+        <div className="strip no-print" role="status">
+          <div className="court strip__inner">
+            <span>Seite wird geladen …</span>
+          </div>
+        </div>
+      )}
+
+      <main
+        ref={mainRef}
+        tabIndex={-1}
+        aria-label={pageName}
+        className="app__main"
+      >
         {children}
       </main>
 

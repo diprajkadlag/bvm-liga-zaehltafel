@@ -231,46 +231,48 @@ export function OpponentLineupPanel({
               .filter((n) => !values.includes(n))
               .slice(0, 6);
             return (
-              <fieldset key={code} className="opponent-panel__game">
-                <legend className="opponent-panel__legend">
-                  <span className="opponent-panel__code">{meta.shortLabel}</span>
-                  <span className="t-small t-quiet">{meta.fullLabel}</span>
-                </legend>
+              <div key={code} className="opponent-panel__game">
+                <fieldset className="opponent-panel__fieldset">
+                  <legend className="opponent-panel__legend">
+                    <span className="opponent-panel__code">{meta.shortLabel}</span>
+                    <span className="t-small t-quiet">{meta.fullLabel}</span>
+                  </legend>
 
-                <div
-                  className="opponent-panel__inputs"
-                  data-slots={values.length}
-                >
-                  {values.map((val, slotIdx) => (
-                    <Field
-                      key={`${code}-${slotIdx}`}
-                      label={`${meta.shortLabel} Gegner Spieler ${slotIdx + 1}`}
-                      hideLabel
-                      type="text"
-                      maxLength={60}
-                      value={val}
-                      onChange={(e) => updateSlot(code, slotIdx, e.target.value)}
-                      placeholder={`Spieler/in ${slotIdx + 1}`}
-                    />
-                  ))}
-                </div>
-
-                {suggestions.length > 0 && (
-                  <div className="opponent-panel__reuse">
-                    {suggestions.map((name) => (
-                      <button
-                        key={`${code}-${name}`}
-                        type="button"
-                        className="opponent-panel__chip"
-                        onClick={() => applyReuseChip(code, name)}
-                      >
-                        <IconPlus />
-                        <span>{name}</span>
-                      </button>
+                  <div
+                    className="opponent-panel__inputs"
+                    data-slots={values.length}
+                  >
+                    {values.map((val, slotIdx) => (
+                      <Field
+                        key={`${code}-${slotIdx}`}
+                        label={`${meta.shortLabel} Gegner Spieler ${slotIdx + 1}`}
+                        hideLabel
+                        type="text"
+                        maxLength={60}
+                        value={val}
+                        onChange={(e) => updateSlot(code, slotIdx, e.target.value)}
+                        placeholder={`Spieler/in ${slotIdx + 1}`}
+                      />
                     ))}
                   </div>
-                )}
-              </fieldset>
+
+                  {suggestions.length > 0 && (
+                    <div className="opponent-panel__reuse">
+                      {suggestions.map((name) => (
+                        <button
+                          key={`${code}-${name}`}
+                          type="button"
+                          className="opponent-panel__chip"
+                          onClick={() => applyReuseChip(code, name)}
+                        >
+                          <IconPlus />
+                          <span>{name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </fieldset>
+              </div>
             );
           })}
         </div>

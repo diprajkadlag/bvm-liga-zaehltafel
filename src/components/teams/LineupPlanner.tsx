@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../design/Button';
 import { SelectField, Switch } from '../../design/Field';
 import { IconCopy, IconLock, IconSort } from '../../design/icons';
@@ -7,6 +7,7 @@ import { SectionHead } from '../../design/SectionHead';
 import { EmptyState } from '../../design/States';
 import { countText, getDateParts } from '../../design/tieView';
 import { createEmptyDisciplines } from '../../domain/scoring';
+import { isCurrentOrAhead } from '../../domain/tieStatus';
 import {
   DISCIPLINE_ORDER,
   type RankedRosterEntry,
@@ -19,36 +20,51 @@ import {
   applyAssignmentToDisciplines,
   autoSortLineup,
   createEmptyLineupAssignment,
+  describeLineupCheck,
   formatLineupForWhatsApp,
+  lookupRosterPlayerByName,
+  lowerTeamsOf,
   swapHerrendoppel,
+  UNCHECKED_RULES_NOTE,
   validateLineup,
   type LineupAssignment,
   type LineupValidationResult,
 } from '../../utils/lineupRules';
+import { copyText } from '../../utils/shareLink';
 import { LineupSlots } from './LineupSlots';
 import { PlayerPicks } from './PlayerPicks';
 
 const NEEDED_MEN = 4;
 const NEEDED_WOMEN = 2;
 
-const byRank = (a: RankedRosterEntry, b: RankedRosterEntry) =>
-  a.vrlRank - b.vrlRank || a.teamNumber - b.teamNumber;
-
-/** The first four men and the first two women of the active list */
-function getRegularIds(roster: TeamRoster | undefined): Set<string> {
-  const active = (list: RankedRosterEntry[] = []) => list.filter((p) => p.aktiv);
-  return new Set(
-    [
-      ...active(roster?.men).slice(0, NEEDED_MEN),
-      ...active(roster?.women).slice(0, NEEDED_WOMEN),
-    ].map((p) => p.id),
-  );
+interface StoredPlan {
+  selected: string[];
+  lineup: Partial<Record<StandardDisciplineCode, string[]>>;
 }
 
-function describeMissing(men: number, women: number): string {
+function readPlan(key: string): StoredPlan | null {
+  try {
+    const plan = JSON.parse(localStorage.getItem(key) ?? 'null') as StoredPlan | null;
+    return Array.isArray(plan?.selected) && plan.lineup ? plan : null;
+  } catch {
+    return null;
+  }
+}
+
+function describeMissing(men: number, women: number, isYouth: boolean): string {
   const missing = [
-    men < NEEDED_MEN && countText(NEEDED_MEN - men, 'Herr', 'Herren'),
-    women < NEEDED_WOMEN && countText(NEEDED_WOMEN - women, 'Dame', 'Damen'),
+    men < NEEDED_MEN &&
+      countText(
+        NEEDED_MEN - men,
+        isYouth ? 'Junge' : 'Herr',
+        isYouth ? 'Jungen' : 'Herren',
+      ),
+    women < NEEDED_WOMEN &&
+      countText(
+        NEEDED_WOMEN - women,
+        isYouth ? 'Mädchen' : 'Dame',
+        isYouth ? 'Mädchen' : 'Damen',
+      ),
   ].filter(Boolean);
   return missing.length > 0
     ? `Für ein ganzes Spiel fehlen noch ${missing.join(' und ')}.`
@@ -57,7 +73,8 @@ function describeMissing(men: number, women: number): string {
 
 /** The rules of the league, checked after every change */
 function LineupCheck({ validation }: { validation: LineupValidationResult }) {
-  const { filledSlots, totalSlots, errors, issues, isValid } = validation;
+  const check = describeLineupCheck(validation);
+  const { filledSlots, totalSlots, issues } = validation;
   const places = `${filledSlots} von ${totalSlots} Plätzen sind besetzt.`;
   return (
     <section
@@ -67,20 +84,14 @@ function LineupCheck({ validation }: { validation: LineupValidationResult }) {
     >
       <SectionHead id="lineup-check" title="Prüfung nach BLV-NRW" />
       <div className="court-pad pb-5" aria-live="polite">
-        {filledSlots === 0 ? (
-          <Notice title="Noch niemand eingetragen">
+        {check.tone === 'empty' ? (
+          <Notice title={check.title}>
             <p>Die App prüft jede Eingabe sofort.</p>
           </Notice>
         ) : (
           <Notice
-            kind={isValid ? 'ok' : 'error'}
-            title={
-              isValid
-                ? filledSlots === totalSlots
-                  ? 'Die Aufstellung ist richtig'
-                  : 'Bis hier ist alles richtig'
-                : countText(errors.length, 'Fehler', 'Fehler')
-            }
+            kind={check.tone === 'ok' ? 'ok' : 'error'}
+            title={check.title}
           >
             <p>{places}</p>
             {issues.length > 0 && (
@@ -95,6 +106,7 @@ function LineupCheck({ validation }: { validation: LineupValidationResult }) {
                 ))}
               </ul>
             )}
+            <p className="t-small t-quiet mt-2">{UNCHECKED_RULES_NOTE}</p>
           </Notice>
         )}
       </div>
@@ -105,7 +117,7 @@ function LineupCheck({ validation }: { validation: LineupValidationResult }) {
 interface LineupPlannerProps {
   team: Team;
   roster: TeamRoster | undefined;
-  /** Teams of the same category, for players from a lower team */
+  /** All teams of the club, for lower-team substitutes and youth team order */
   allTeams: Team[];
   rostersByTeamId: Map<string, TeamRoster>;
   teamTies: Tie[];
@@ -117,9 +129,32 @@ interface LineupPlannerProps {
 
 /**
  * Plans a lineup: who is there, who plays which game, does it follow the rules,
- * and where does it go. Use `key={team.id}`, so a new team starts empty.
+ * and where does it go. Each team keeps its own stored plan per season.
  */
-export function LineupPlanner({
+export function LineupPlanner(props: LineupPlannerProps) {
+  const { team, roster } = props;
+  if (!roster || (roster.men.length === 0 && roster.women.length === 0)) {
+    return (
+      <div className="court-section">
+        <EmptyState title="Ohne Meldeliste kein Plan">
+          <p>Für {team.shortName} ist keine Meldeliste gespeichert.</p>
+        </EmptyState>
+      </div>
+    );
+  }
+  const planKey = `bvm_zaehl_plan_${roster.season}_${team.id}`;
+  return (
+    <LineupPlannerBody
+      key={planKey}
+      {...props}
+      planKey={planKey}
+      roster={roster}
+    />
+  );
+}
+
+function LineupPlannerBody({
+  planKey,
   team,
   roster,
   allTeams,
@@ -129,92 +164,149 @@ export function LineupPlanner({
   isCaptainUnlocked,
   onUnlockCaptain,
   onApplyToTie,
-}: LineupPlannerProps) {
-  const [chosenIds, setChosenIds] = useState(() => getRegularIds(roster));
+}: LineupPlannerProps & {
+  planKey: string;
+  roster: TeamRoster;
+}) {
+  const [plan, setPlan] = useState(() => readPlan(planKey));
   const [showLower, setShowLower] = useState(false);
   const [showInactive, setShowInactive] = useState(false);
-  const [assignment, setAssignment] = useState<LineupAssignment>(createEmptyLineupAssignment);
   const [wantedTieId, setWantedTieId] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const own = useMemo(
-    () => ({ men: roster?.men ?? [], women: roster?.women ?? [] }),
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
+  const defaultPlayers = useMemo(
+    () => [
+      ...roster.men.filter((p) => p.aktiv).slice(0, NEEDED_MEN),
+      ...roster.women.filter((p) => p.aktiv).slice(0, NEEDED_WOMEN),
+    ],
     [roster],
   );
+
+  const { selected, assignment } = useMemo(() => {
+    const find = (name = '') =>
+      lookupRosterPlayerByName(name, team.id, rostersByTeamId, allTeams);
+    const lineup = createEmptyLineupAssignment();
+    for (const code of DISCIPLINE_ORDER) {
+      lineup[code] = lineup[code].map((_, i) => find(plan?.lineup[code]?.[i]));
+    }
+    return {
+      selected: plan
+        ? plan.selected.flatMap((name) => find(name) ?? [])
+        : defaultPlayers,
+      assignment: lineup,
+    };
+  }, [plan, defaultPlayers, team.id, rostersByTeamId, allTeams]);
+
+  const savePlan = (players: RankedRosterEntry[], lineup: LineupAssignment) => {
+    const next: StoredPlan = {
+      selected: [...new Set(players.map((p) => p.name))],
+      lineup: Object.fromEntries(
+        DISCIPLINE_ORDER.map((code) => [
+          code,
+          lineup[code].map((p) => p?.name ?? ''),
+        ]),
+      ),
+    };
+    setPlan(next);
+    try {
+      localStorage.setItem(planKey, JSON.stringify(next));
+    } catch {
+      // Without storage the plan stays until the captain leaves this tab
+    }
+  };
+
   const lower = useMemo(() => {
-    const rosters = allTeams
-      .filter((t) => t.category === team.category && t.number > team.number)
-      .sort((a, b) => a.number - b.number)
-      .flatMap((t) => rostersByTeamId.get(t.id) ?? []);
+    const rosters = lowerTeamsOf(team, allTeams).flatMap(
+      (t) => rostersByTeamId.get(t.id) ?? [],
+    );
     return {
       men: rosters.flatMap((r) => r.men),
       women: rosters.flatMap((r) => r.women),
     };
   }, [team, allTeams, rostersByTeamId]);
 
-  const playersById = useMemo(
-    () =>
-      new Map(
-        [...own.men, ...own.women, ...lower.men, ...lower.women].map((p) => [p.id, p]),
-      ),
-    [own, lower],
+  const [men, women] = useMemo(() => {
+    const sorted = [...selected].sort(
+      (a, b) => a.vrlRank - b.vrlRank || a.teamNumber - b.teamNumber,
+    );
+    return [
+      sorted.filter((p) => p.gender === 'M'),
+      sorted.filter((p) => p.gender === 'F'),
+    ] as const;
+  }, [selected]);
+
+  const chosenNames = useMemo(
+    () => new Set(selected.map((p) => p.name)),
+    [selected],
   );
-  const present = useMemo(
-    () =>
-      [...chosenIds]
-        .flatMap((id) => playersById.get(id) ?? [])
-        .sort(byRank),
-    [chosenIds, playersById],
-  );
-  const men = present.filter((p) => p.gender === 'M');
-  const women = present.filter((p) => p.gender === 'F');
 
   const validation = useMemo(
-    () => validateLineup(assignment, team.number),
-    [assignment, team.number],
+    () => validateLineup(assignment, team.number, team, allTeams),
+    [assignment, team, allTeams],
   );
 
-  // Matches that a captain can still fill in, the next one first
+  // Matches that a captain can still fill in; prefer the next match from now on
   const targets = useMemo(() => {
-    const ahead = teamTies.filter((t) => t.status === 'scheduled' || t.status === 'live');
+    const ahead = teamTies.filter(
+      (t) => t.status === 'scheduled' || t.status === 'live',
+    );
     return [...(ahead.length > 0 ? ahead : teamTies)].sort((a, b) =>
       a.scheduledAt.localeCompare(b.scheduledAt),
     );
   }, [teamTies]);
-  const target = targets.find((t) => t.id === wantedTieId) ?? targets[0];
 
-  const say = (text: string) => {
-    setMessage(text);
-    window.setTimeout(() => setMessage(null), 5000);
-  };
+  const target = useMemo(() => {
+    const explicit = targets.find((t) => t.id === wantedTieId);
+    if (explicit) return explicit;
+    return targets.find((t) => isCurrentOrAhead(t)) ?? targets[0];
+  }, [targets, wantedTieId]);
 
   const togglePlayer = (player: RankedRosterEntry) => {
-    const next = new Set(chosenIds);
-    if (next.delete(player.id)) {
-      // Who is not there cannot stand in the lineup
-      setAssignment((prev) => {
-        const cleaned = { ...prev };
-        for (const code of DISCIPLINE_ORDER) {
-          cleaned[code] = prev[code].map((p) => (p?.id === player.id ? null : p));
-        }
-        return cleaned;
-      });
-    } else {
-      next.add(player.id);
+    if (!chosenNames.has(player.name)) {
+      savePlan([...selected, player], assignment);
+      return;
     }
-    setChosenIds(next);
+    const lineup = { ...assignment };
+    for (const code of DISCIPLINE_ORDER) {
+      lineup[code] = lineup[code].map((p) =>
+        p?.name === player.name ? null : p,
+      );
+    }
+    savePlan(
+      selected.filter((p) => p.name !== player.name),
+      lineup,
+    );
   };
 
-  const setSlot = (code: StandardDisciplineCode, slot: number, playerId: string) => {
-    setAssignment((prev) => {
-      const slots = [...prev[code]];
-      slots[slot] = playersById.get(playerId) ?? null;
-      return { ...prev, [code]: slots };
+  const setSlot = (
+    code: StandardDisciplineCode,
+    slot: number,
+    playerId: string,
+  ) => {
+    const picked = selected.find((p) => p.id === playerId) ?? null;
+    savePlan(selected, {
+      ...assignment,
+      [code]: assignment[code].map((p, i) => (i === slot ? picked : p)),
     });
   };
 
-  const copyText = async () => {
+  const handleSelectDefaults = () => {
+    const planned = Object.values(assignment)
+      .flat()
+      .filter((p): p is RankedRosterEntry => p !== null);
+    savePlan([...defaultPlayers, ...planned], assignment);
+  };
+
+  const handleClearAll = () => savePlan([], createEmptyLineupAssignment());
+
+  const handleCopyWhatsApp = async () => {
     const when = target && getDateParts(target.scheduledAt);
     const text = formatLineupForWhatsApp({
       teamName: team.name,
@@ -223,16 +315,24 @@ export function LineupPlanner({
       assignment,
       validation,
     });
-    try {
-      await navigator.clipboard.writeText(text);
-      say('Der Text ist kopiert. Füge ihn in WhatsApp ein.');
-    } catch {
-      window.prompt('Text für WhatsApp kopieren:', text);
+    if (await copyText(text, 'Text für WhatsApp kopieren:')) {
+      setMessage('Aufstellung für WhatsApp in die Zwischenablage kopiert!');
     }
   };
 
   const applyToTie = async () => {
     if (!target) return;
+    const hasResults = target.disciplines.some(
+      (d) => d.sets.length > 0 || d.outcome !== 'pending',
+    );
+    if (
+      hasResults &&
+      !window.confirm(
+        'Diese Begegnung hat schon Ergebnisse. Die Namen dort trotzdem ersetzen?',
+      )
+    ) {
+      return;
+    }
     setSaving(true);
     try {
       const games = createEmptyDisciplines().map(
@@ -242,8 +342,8 @@ export function LineupPlanner({
         ...target,
         disciplines: applyAssignmentToDisciplines(games, assignment, target.isHome),
       });
-      say(
-        `Die Aufstellung steht im Spielbericht gegen ${target.opponentName}.${
+      setMessage(
+        `Aufstellung in Spielbericht übernommen (${target.opponentName}).${
           validation.filledSlots < validation.totalSlots
             ? ' Leere Plätze blieben dort unverändert.'
             : ''
@@ -254,21 +354,14 @@ export function LineupPlanner({
     }
   };
 
-  if (own.men.length === 0 && own.women.length === 0) {
-    return (
-      <div className="court-section">
-        <EmptyState title="Ohne Kader kein Plan">
-          <p>Für {team.shortName} ist kein Kader gespeichert.</p>
-        </EmptyState>
-      </div>
-    );
-  }
-
   const visible = (list: RankedRosterEntry[]) =>
     showInactive ? list : list.filter((p) => p.aktiv);
-  const picks = { chosenIds, onToggle: togglePlayer };
+  const picks = { chosenNames, onToggle: togglePlayer };
   const hasLower = lower.men.length + lower.women.length > 0;
   const isEmpty = validation.filledSlots === 0;
+  const isYouth = team.category === 'jugend';
+  const menLabel = isYouth ? 'Jungen' : 'Herren';
+  const womenLabel = isYouth ? 'Mädchen' : 'Damen';
 
   return (
     <div className="court-split">
@@ -278,16 +371,10 @@ export function LineupPlanner({
           title="Wer ist dabei?"
           action={
             <span className="flex flex-wrap gap-2">
-              <Button kind="line" onClick={() => setChosenIds(getRegularIds(roster))}>
+              <Button kind="line" onClick={handleSelectDefaults}>
                 Stammspieler
               </Button>
-              <Button
-                kind="line"
-                onClick={() => {
-                  setChosenIds(new Set());
-                  setAssignment(createEmptyLineupAssignment());
-                }}
-              >
+              <Button kind="line" onClick={handleClearAll}>
                 Leeren
               </Button>
             </span>
@@ -296,21 +383,30 @@ export function LineupPlanner({
         <div className="court-pad grid gap-5 pb-6">
           <p>
             Tippe auf jeden, der spielen kann. Dabei sind{' '}
-            {countText(men.length, 'Herr', 'Herren')} und{' '}
-            {countText(women.length, 'Dame', 'Damen')}.{' '}
-            {describeMissing(men.length, women.length)}
+            {countText(
+              men.length,
+              isYouth ? 'Junge' : 'Herr',
+              isYouth ? 'Jungen' : 'Herren',
+            )}{' '}
+            und{' '}
+            {countText(
+              women.length,
+              isYouth ? 'Mädchen' : 'Dame',
+              isYouth ? 'Mädchen' : 'Damen',
+            )}
+            . {describeMissing(men.length, women.length, isYouth)}
           </p>
-          <PlayerPicks title="Herren" players={visible(own.men)} {...picks} />
-          <PlayerPicks title="Damen" players={visible(own.women)} {...picks} />
+          <PlayerPicks title={menLabel} players={visible(roster.men)} {...picks} />
+          <PlayerPicks title={womenLabel} players={visible(roster.women)} {...picks} />
           {showLower && (
             <>
               <PlayerPicks
-                title="Herren aus tieferen Mannschaften"
+                title={`${menLabel} aus tieferen Mannschaften`}
                 players={visible(lower.men)}
                 {...picks}
               />
               <PlayerPicks
-                title="Damen aus tieferen Mannschaften"
+                title={`${womenLabel} aus tieferen Mannschaften`}
                 players={visible(lower.women)}
                 {...picks}
               />
@@ -339,8 +435,8 @@ export function LineupPlanner({
                 kind="line"
                 icon={<IconSort />}
                 onClick={() => {
-                  setAssignment(autoSortLineup);
-                  say('HD und HE stehen jetzt in der Reihenfolge der Rangliste.');
+                  savePlan(selected, autoSortLineup(assignment));
+                  setMessage('HD und HE automatisch nach BLV-NRW-Rangliste sortiert.');
                 }}
               >
                 Nach Rang ordnen
@@ -351,11 +447,14 @@ export function LineupPlanner({
             <LineupSlots
               assignment={assignment}
               validation={validation}
+              roster={roster}
               men={men}
               women={women}
-              teamNumber={team.number}
               onChange={setSlot}
-              onSwapHd={() => setAssignment(swapHerrendoppel)}
+              onSwapHd={() => {
+                savePlan(selected, swapHerrendoppel(assignment));
+                setMessage('1. HD und 2. HD getauscht.');
+              }}
             />
           </div>
         </section>
@@ -400,7 +499,7 @@ export function LineupPlanner({
               kind="line"
               icon={<IconCopy />}
               disabled={isEmpty}
-              onClick={() => void copyText()}
+              onClick={() => void handleCopyWhatsApp()}
             >
               Für WhatsApp kopieren
             </Button>

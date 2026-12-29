@@ -26,7 +26,7 @@ const HELP_ITEMS: readonly { id: string; question: string; answer: string }[] =
       id: 'live-day',
       question: 'Wie verfolge ich einen Spieltag live?',
       answer:
-        'Der Bereich „Live“ zeigt alle Spiele von heute, laufende Begegnungen in Echtzeit ganz oben. Ist heute kein Spiel, siehst du „Heute spielfrei“ mit Countdown zum nächsten Aufschlag und den letzten Ergebnissen. „Teilen“ öffnet das Teilen-Menü deines Handys mit dem Zuschauer-Link (oder kopiert ihn). Offizielle Ergebnisse werden täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr mit dbv.turnier.de abgeglichen.',
+        'Der Bereich „Live“ zeigt alle Spiele von heute, laufende Begegnungen in Echtzeit ganz oben. Ist heute kein Spiel, siehst du „Heute ist spielfrei“ mit Countdown zum nächsten Aufschlag und den letzten Ergebnissen. „Teilen“ öffnet das Teilen-Menü deines Handys mit dem Zuschauer-Link (oder kopiert ihn). Offizielle Ergebnisse werden täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr mit dbv.turnier.de abgeglichen.',
     },
     {
       id: 'captain-score',

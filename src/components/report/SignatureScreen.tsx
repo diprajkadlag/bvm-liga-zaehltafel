@@ -13,7 +13,7 @@ import {
   PIXELS_PER_UNIT,
   signatureBounds,
 } from '../../domain/signature';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useDialogA11y } from '../../design/useDialogA11y';
 import {
   drawInk,
   nextWidth,

@@ -14,9 +14,13 @@ interface DisciplineRowProps {
   playerNameMode: PlayerNameMode;
 }
 
-function getPlayers(names: string[], mode: PlayerNameMode): string[] {
+function getPlayers(
+  names: string[],
+  mode: PlayerNameMode,
+  emptyLabel: string,
+): string[] {
   const filled = names.map((n) => n.trim()).filter(Boolean);
-  return filled.length > 0 ? filled.map((n) => formatPlayerName(n, mode)) : ['–'];
+  return filled.length > 0 ? filled.map((n) => formatPlayerName(n, mode)) : [emptyLabel];
 }
 
 /** The note of a walkover or of a player who gave up, on the side it concerns */
@@ -59,9 +63,10 @@ export function DisciplineRow({ match, playerNameMode }: DisciplineRowProps) {
   const finished = running && getSetWinner(running) === null ? sets.slice(0, -1) : sets;
   const showCards = running !== undefined && getSetWinner(running) === null;
 
+  const emptyLabel = ev.isDecided ? '–' : 'Offen';
   const side = (names: string[], which: 'home' | 'guest', lost: boolean, note?: string) => (
     <div className="discipline-row__side" data-side={which} data-lost={lost || undefined}>
-      {getPlayers(names, playerNameMode).map((name, i) => (
+      {getPlayers(names, playerNameMode, emptyLabel).map((name, i) => (
         <span key={i}>{name}</span>
       ))}
       {note && <span className="discipline-row__note">{note}</span>}
